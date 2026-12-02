@@ -29,3 +29,39 @@
   cursor: not-allowed;
 }
 
+/* ===== 합계 카드 ===== */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px;
+}
+.summary-card span {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.summary-card strong {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.is-income {
+  color: var(--color-primary);
+}
+.is-expense {
+  color: var(--color-danger);
+}
+
+/* ===== 화면이 좁을 때 ===== */
+@media (max-width: 760px) {
+  .summary-cards {
+    grid-template-columns: 1fr;
+  }
+}
