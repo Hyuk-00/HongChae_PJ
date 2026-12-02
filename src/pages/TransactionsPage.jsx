@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { subscribeTransactions } from '../services/transactionService'
+import { getCategory } from '../constants/categories'
 import {
   currentMonth,
+  formatDateLabel,
   formatMonthLabel,
   formatWon,
   monthRange,
@@ -13,7 +15,7 @@ const EMPTY_LIST = []
 
 /**
  * 거래 내역 화면
- * - 지금 단계: 월 이동 + 그 달의 수입/지출/잔액 합계
+ * - 지금 단계: 월 이동 + 합계 + 날짜별 목록 (불러오는 중 / 에러 / 빈 목록 포함)
  * - 월을 고르면 그 달의 거래를 subscribeTransactions로 구독한다. (목록이 바뀌면 자동 갱신)
  */
 export default function TransactionsPage() {
@@ -52,6 +54,17 @@ export default function TransactionsPage() {
       ),
     [list],
   )
+
+  // 날짜별로 묶기 (최신 날짜가 위로)
+  const groups = useMemo(() => {
+    const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date))
+    const byDate = new Map()
+    for (const t of sorted) {
+      if (!byDate.has(t.date)) byDate.set(t.date, [])
+      byDate.get(t.date).push(t)
+    }
+    return [...byDate.entries()]
+  }, [list])
 
   const isCurrentMonth = month >= currentMonth()
 
@@ -96,6 +109,55 @@ export default function TransactionsPage() {
           <span>잔액</span>
           <strong>{formatWon(totals.income - totals.expense)}</strong>
         </div>
+      </section>
+
+      <section className="card tx-card">
+        {loading ? (
+          <p className="state-text">불러오는 중...</p>
+        ) : result.error ? (
+          <p className="state-text is-error" role="alert">
+            {result.error}
+          </p>
+        ) : groups.length === 0 ? (
+          <div className="empty">
+            <p className="empty-icon" aria-hidden="true">
+              🗒️
+            </p>
+            <p>{formatMonthLabel(month)}에는 아직 기록이 없어요.</p>
+          </div>
+        ) : (
+          groups.map(([date, items]) => (
+            <div key={date} className="tx-group">
+              <h3 className="tx-date">{formatDateLabel(date)}</h3>
+              <ul className="tx-list">
+                {items.map((t) => {
+                  const category = getCategory(t.category)
+                  const isIncome = t.type === 'income'
+                  return (
+                    <li key={t.id}>
+                      <div className="tx-item">
+                        <span className="tx-icon" aria-hidden="true">
+                          {category.icon}
+                        </span>
+                        <span className="tx-info">
+                          <span className="tx-title">
+                            {t.memo || category.label}
+                          </span>
+                          <span className="tx-sub">{category.label}</span>
+                        </span>
+                        <span
+                          className={`tx-amount ${isIncome ? 'is-income' : 'is-expense'}`}
+                        >
+                          {isIncome ? '+' : '-'} {formatWon(t.amount)}
+                        </span>
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ))
+        )}
       </section>
     </div>
   )
