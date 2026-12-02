@@ -76,6 +76,48 @@
   color: #128a5e;
 }
 
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.sidebar-user {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sidebar-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.btn-ghost {
+  height: 40px;
+  border: 1.5px solid #e1e8ec;
+  border-radius: 12px;
+  background: #fff;
+  color: #4b5b6b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.btn-ghost:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* ===== 오른쪽 화면 영역 ===== */
 .layout-main {
   padding: 40px 48px;
