@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
-import { subscribeTransactions } from '../services/transactionService'
+import {
+  addTransaction,
+  subscribeTransactions,
+} from '../services/transactionService'
+import TransactionModal from '../components/TransactionModal'
 import { getCategory } from '../constants/categories'
 import {
   currentMonth,
@@ -15,13 +19,15 @@ const EMPTY_LIST = []
 
 /**
  * 거래 내역 화면
- * - 지금 단계: 월 이동 + 합계 + 날짜별 목록 (불러오는 중 / 에러 / 빈 목록 포함)
  * - 월을 고르면 그 달의 거래를 subscribeTransactions로 구독한다. (목록이 바뀌면 자동 갱신)
+ * - + 버튼을 누르면 거래 추가 창이 열린다. (수정·삭제는 다음 단계)
  */
 export default function TransactionsPage() {
   const [month, setMonth] = useState(currentMonth())
   // 어떤 달의 결과인지 같이 저장해서, 달을 바꾸면 자동으로 '불러오는 중'이 된다.
   const [result, setResult] = useState({ month: null, list: [], error: '' })
+  // 거래 추가 창 열림 여부
+  const [modalOpen, setModalOpen] = useState(false)
 
   useEffect(() => {
     try {
@@ -66,6 +72,12 @@ export default function TransactionsPage() {
     return [...byDate.entries()]
   }, [list])
 
+  // 저장이 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
+  async function handleSave(data) {
+    await addTransaction(data)
+    setModalOpen(false)
+  }
+
   const isCurrentMonth = month >= currentMonth()
 
   return (
@@ -75,6 +87,14 @@ export default function TransactionsPage() {
           <h1>거래 내역</h1>
           <p className="page-subtitle">수입과 지출을 기록하고 확인해요.</p>
         </div>
+        <button
+          type="button"
+          className="btn-add"
+          onClick={() => setModalOpen(true)}
+          aria-label="거래 추가"
+        >
+          +
+        </button>
       </header>
 
       <div className="month-nav">
@@ -124,6 +144,13 @@ export default function TransactionsPage() {
               🗒️
             </p>
             <p>{formatMonthLabel(month)}에는 아직 기록이 없어요.</p>
+            <button
+              type="button"
+              className="btn-primary-sm"
+              onClick={() => setModalOpen(true)}
+            >
+              첫 거래 추가하기
+            </button>
           </div>
         ) : (
           groups.map(([date, items]) => (
@@ -159,6 +186,13 @@ export default function TransactionsPage() {
           ))
         )}
       </section>
+
+      {modalOpen && (
+        <TransactionModal
+          onSave={handleSave}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
     </div>
   )
 }
