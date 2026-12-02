@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 import AppLayout from './layouts/AppLayout'
+import TransactionsPage from './pages/TransactionsPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import { signIn, signUp, signOut, onAuthChange } from './services/authService'
 
@@ -35,15 +36,7 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="transactions"
-            element={
-              <PlaceholderPage
-                title="거래 내역"
-                description="수입과 지출을 기록하고 확인해요."
-              />
-            }
-          />
+          <Route path="transactions" element={<TransactionsPage />} />
           <Route
             path="stats"
             element={

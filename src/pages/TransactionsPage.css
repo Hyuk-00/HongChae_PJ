@@ -1,0 +1,31 @@
+/* ===== 월 이동 ===== */
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.month-nav strong {
+  min-width: 120px;
+  font-size: 18px;
+  text-align: center;
+}
+.month-nav button {
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid #e1e8ec;
+  border-radius: 10px;
+  background: #fff;
+  color: #4b5b6b;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.month-nav button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.month-nav button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
