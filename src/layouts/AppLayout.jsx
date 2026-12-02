@@ -29,7 +29,10 @@ export default function AppLayout() {
               key={item.to}
               to={item.to}
               end={item.end}
-              className="nav-item"
+              // 지금 보고 있는 메뉴에는 is-active를 붙여서 색을 바꾼다
+              className={({ isActive }) =>
+                `nav-item${isActive ? ' is-active' : ''}`
+              }
             >
               <span className="nav-icon" aria-hidden="true">
                 {item.icon}

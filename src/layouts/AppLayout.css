@@ -68,6 +68,14 @@
   text-align: center;
 }
 
+.nav-item:hover {
+  background: #f0f7f5;
+}
+.nav-item.is-active {
+  background: #d9f2ea;
+  color: #128a5e;
+}
+
 /* ===== 오른쪽 화면 영역 ===== */
 .layout-main {
   padding: 40px 48px;
