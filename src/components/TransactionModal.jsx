@@ -3,16 +3,20 @@ import { CATEGORIES } from '../constants/categories'
 import { today } from '../utils/format'
 import './TransactionModal.css'
 
+const MEMO_MAX = 30
+
 /**
  * 거래 추가 창
- * - 지금 단계: 지출/수입, 금액, 카테고리 (날짜는 오늘, 메모는 빈칸으로 저장)
+ * - 지금 단계: 지출/수입, 금액, 카테고리, 날짜, 메모
  * - onSave(data): 실패하면 계약서 에러를 던진다 → message를 창 안에 표시
- * - 금액 범위 같은 '규칙 검사'는 서비스(B)가 하고, 화면은 결과만 보여준다.
+ * - 금액 범위, 미래 날짜 같은 '규칙 검사'는 서비스(B)가 하고, 화면은 결과만 보여준다.
  */
 export default function TransactionModal({ onSave, onClose }) {
   const [type, setType] = useState('expense')
   const [amount, setAmount] = useState('')
   const [category, setCategory] = useState('')
+  const [date, setDate] = useState(today())
+  const [memo, setMemo] = useState('')
 
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -31,7 +35,7 @@ export default function TransactionModal({ onSave, onClose }) {
 
   const displayAmount =
     amount === '' ? '' : Number(amount).toLocaleString('ko-KR')
-  const canSave = amount !== '' && category !== '' && !busy
+  const canSave = amount !== '' && category !== '' && date !== '' && !busy
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -44,8 +48,8 @@ export default function TransactionModal({ onSave, onClose }) {
         type,
         amount: Number(amount),
         category,
-        date: today(),
-        memo: '',
+        date,
+        memo: memo.trim(),
       })
       // 성공하면 부모가 창을 닫는다.
     } catch (err) {
@@ -141,6 +145,38 @@ export default function TransactionModal({ onSave, onClose }) {
               ))}
             </div>
           </fieldset>
+
+          {/* 날짜 */}
+          <label className="mfield">
+            <span className="mfield-label">날짜</span>
+            <input
+              className="mfield-input"
+              type="date"
+              value={date}
+              max={today()}
+              onChange={(event) => setDate(event.target.value)}
+              disabled={busy}
+            />
+          </label>
+
+          {/* 메모 */}
+          <label className="mfield">
+            <span className="mfield-label">
+              메모{' '}
+              <small className="mfield-hint">
+                (선택, {memo.length}/{MEMO_MAX})
+              </small>
+            </span>
+            <input
+              className="mfield-input"
+              type="text"
+              placeholder="예: 떡볶이"
+              value={memo}
+              maxLength={MEMO_MAX}
+              onChange={(event) => setMemo(event.target.value)}
+              disabled={busy}
+            />
+          </label>
 
           {error && (
             <p className="form-error" role="alert">
