@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   addTransaction,
+  deleteTransaction,
   subscribeTransactions,
+  updateTransaction,
 } from '../services/transactionService'
 import TransactionModal from '../components/TransactionModal'
 import { getCategory } from '../constants/categories'
@@ -20,14 +22,14 @@ const EMPTY_LIST = []
 /**
  * 거래 내역 화면
  * - 월을 고르면 그 달의 거래를 subscribeTransactions로 구독한다. (목록이 바뀌면 자동 갱신)
- * - + 버튼을 누르면 거래 추가 창이 열린다. (수정·삭제는 다음 단계)
+ * - 거래를 누르면 수정 창, + 버튼을 누르면 추가 창이 열린다.
  */
 export default function TransactionsPage() {
   const [month, setMonth] = useState(currentMonth())
   // 어떤 달의 결과인지 같이 저장해서, 달을 바꾸면 자동으로 '불러오는 중'이 된다.
   const [result, setResult] = useState({ month: null, list: [], error: '' })
-  // 거래 추가 창 열림 여부
-  const [modalOpen, setModalOpen] = useState(false)
+  // null: 창 닫힘 / { mode: 'add' } / { mode: 'edit', transaction }
+  const [modal, setModal] = useState(null)
 
   useEffect(() => {
     try {
@@ -72,10 +74,19 @@ export default function TransactionsPage() {
     return [...byDate.entries()]
   }, [list])
 
-  // 저장이 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
+  // 저장 / 삭제가 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
   async function handleSave(data) {
-    await addTransaction(data)
-    setModalOpen(false)
+    if (modal.mode === 'add') {
+      await addTransaction(data)
+    } else {
+      await updateTransaction(modal.transaction.id, data)
+    }
+    setModal(null)
+  }
+
+  async function handleDelete() {
+    await deleteTransaction(modal.transaction.id)
+    setModal(null)
   }
 
   const isCurrentMonth = month >= currentMonth()
@@ -90,7 +101,7 @@ export default function TransactionsPage() {
         <button
           type="button"
           className="btn-add"
-          onClick={() => setModalOpen(true)}
+          onClick={() => setModal({ mode: 'add' })}
           aria-label="거래 추가"
         >
           +
@@ -147,7 +158,7 @@ export default function TransactionsPage() {
             <button
               type="button"
               className="btn-primary-sm"
-              onClick={() => setModalOpen(true)}
+              onClick={() => setModal({ mode: 'add' })}
             >
               첫 거래 추가하기
             </button>
@@ -162,7 +173,13 @@ export default function TransactionsPage() {
                   const isIncome = t.type === 'income'
                   return (
                     <li key={t.id}>
-                      <div className="tx-item">
+                      <button
+                        type="button"
+                        className="tx-item"
+                        onClick={() =>
+                          setModal({ mode: 'edit', transaction: t })
+                        }
+                      >
                         <span className="tx-icon" aria-hidden="true">
                           {category.icon}
                         </span>
@@ -177,7 +194,7 @@ export default function TransactionsPage() {
                         >
                           {isIncome ? '+' : '-'} {formatWon(t.amount)}
                         </span>
-                      </div>
+                      </button>
                     </li>
                   )
                 })}
@@ -187,10 +204,13 @@ export default function TransactionsPage() {
         )}
       </section>
 
-      {modalOpen && (
+      {modal && (
         <TransactionModal
+          mode={modal.mode}
+          initial={modal.transaction}
           onSave={handleSave}
-          onClose={() => setModalOpen(false)}
+          onDelete={handleDelete}
+          onClose={() => setModal(null)}
         />
       )}
     </div>

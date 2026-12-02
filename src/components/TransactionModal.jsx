@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CATEGORIES } from '../constants/categories'
 import { today } from '../utils/format'
 import './TransactionModal.css'
@@ -6,20 +6,39 @@ import './TransactionModal.css'
 const MEMO_MAX = 30
 
 /**
- * 거래 추가 창
- * - 지금 단계: 지출/수입, 금액, 카테고리, 날짜, 메모
- * - onSave(data): 실패하면 계약서 에러를 던진다 → message를 창 안에 표시
+ * 거래 추가 / 수정 창
+ * - mode: 'add' 또는 'edit'
+ * - initial: 수정할 거래 (edit일 때만)
+ * - onSave(data), onDelete(): 실패하면 계약서 에러를 던진다 → message를 창 안에 표시
  * - 금액 범위, 미래 날짜 같은 '규칙 검사'는 서비스(B)가 하고, 화면은 결과만 보여준다.
  */
-export default function TransactionModal({ onSave, onClose }) {
-  const [type, setType] = useState('expense')
-  const [amount, setAmount] = useState('')
-  const [category, setCategory] = useState('')
-  const [date, setDate] = useState(today())
-  const [memo, setMemo] = useState('')
+export default function TransactionModal({
+  mode,
+  initial,
+  onSave,
+  onDelete,
+  onClose,
+}) {
+  const isEdit = mode === 'edit'
+
+  const [type, setType] = useState(initial?.type ?? 'expense')
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : '')
+  const [category, setCategory] = useState(initial?.category ?? '')
+  const [date, setDate] = useState(initial?.date ?? today())
+  const [memo, setMemo] = useState(initial?.memo ?? '')
 
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
+  const [busy, setBusy] = useState(false) // false / 'save' / 'delete'
+  const [confirmDelete, setConfirmDelete] = useState(false)
+
+  // Esc 키로 닫기 (저장 중에는 닫지 않음)
+  useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key === 'Escape' && !busy) onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [busy, onClose])
 
   // 수입 ↔ 지출을 바꾸면 카테고리 목록이 달라지므로 선택을 지운다.
   function changeType(nextType) {
@@ -42,7 +61,7 @@ export default function TransactionModal({ onSave, onClose }) {
     if (!canSave) return
 
     setError('')
-    setBusy(true)
+    setBusy('save')
     try {
       await onSave({
         type,
@@ -55,6 +74,23 @@ export default function TransactionModal({ onSave, onClose }) {
     } catch (err) {
       setError(err?.message ?? '저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
       setBusy(false)
+    }
+  }
+
+  async function handleDelete() {
+    // 첫 번째 클릭: "정말 삭제할까요?"로 바뀜 / 두 번째 클릭: 실제 삭제
+    if (!confirmDelete) {
+      setConfirmDelete(true)
+      return
+    }
+    setError('')
+    setBusy('delete')
+    try {
+      await onDelete()
+    } catch (err) {
+      setError(err?.message ?? '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.')
+      setBusy(false)
+      setConfirmDelete(false)
     }
   }
 
@@ -73,12 +109,12 @@ export default function TransactionModal({ onSave, onClose }) {
         aria-labelledby="tx-modal-title"
       >
         <header className="modal-header">
-          <h2 id="tx-modal-title">거래 추가</h2>
+          <h2 id="tx-modal-title">{isEdit ? '거래 수정' : '거래 추가'}</h2>
           <button
             type="button"
             className="modal-close"
             onClick={onClose}
-            disabled={busy}
+            disabled={Boolean(busy)}
             aria-label="닫기"
           >
             ×
@@ -94,7 +130,7 @@ export default function TransactionModal({ onSave, onClose }) {
               aria-checked={type === 'expense'}
               className={`type-option${type === 'expense' ? ' is-expense' : ''}`}
               onClick={() => changeType('expense')}
-              disabled={busy}
+              disabled={Boolean(busy)}
             >
               지출
             </button>
@@ -104,7 +140,7 @@ export default function TransactionModal({ onSave, onClose }) {
               aria-checked={type === 'income'}
               className={`type-option${type === 'income' ? ' is-income' : ''}`}
               onClick={() => changeType('income')}
-              disabled={busy}
+              disabled={Boolean(busy)}
             >
               수입
             </button>
@@ -119,8 +155,8 @@ export default function TransactionModal({ onSave, onClose }) {
                 placeholder="0"
                 value={displayAmount}
                 onChange={handleAmountChange}
-                disabled={busy}
-                autoFocus
+                disabled={Boolean(busy)}
+                autoFocus={!isEdit}
               />
               <span className="amount-unit">원</span>
             </span>
@@ -137,7 +173,7 @@ export default function TransactionModal({ onSave, onClose }) {
                   className={`category-chip${category === c.value ? ' is-selected' : ''}`}
                   aria-pressed={category === c.value}
                   onClick={() => setCategory(c.value)}
-                  disabled={busy}
+                  disabled={Boolean(busy)}
                 >
                   <span aria-hidden="true">{c.icon}</span>
                   {c.label}
@@ -155,7 +191,7 @@ export default function TransactionModal({ onSave, onClose }) {
               value={date}
               max={today()}
               onChange={(event) => setDate(event.target.value)}
-              disabled={busy}
+              disabled={Boolean(busy)}
             />
           </label>
 
@@ -174,7 +210,7 @@ export default function TransactionModal({ onSave, onClose }) {
               value={memo}
               maxLength={MEMO_MAX}
               onChange={(event) => setMemo(event.target.value)}
-              disabled={busy}
+              disabled={Boolean(busy)}
             />
           </label>
 
@@ -185,8 +221,22 @@ export default function TransactionModal({ onSave, onClose }) {
           )}
 
           <div className="modal-actions">
+            {isEdit && (
+              <button
+                type="button"
+                className={`btn-delete${confirmDelete ? ' is-confirm' : ''}`}
+                onClick={handleDelete}
+                disabled={Boolean(busy)}
+              >
+                {busy === 'delete'
+                  ? '삭제 중...'
+                  : confirmDelete
+                    ? '정말 삭제할까요?'
+                    : '삭제'}
+              </button>
+            )}
             <button type="submit" className="btn-save" disabled={!canSave}>
-              {busy ? '저장 중...' : '저장'}
+              {busy === 'save' ? '저장 중...' : '저장'}
             </button>
           </div>
         </form>
