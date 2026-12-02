@@ -1,0 +1,70 @@
+/* ===== 전체 틀 ===== */
+.layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  background:
+    radial-gradient(circle at 90% 0%, #dcf0ec 0, transparent 40%),
+    linear-gradient(160deg, #eaf5f3 0%, #f5fbfa 100%);
+}
+
+/* ===== 사이드바 ===== */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 28px 18px;
+  background: rgba(255, 255, 255, 0.75);
+  border-right: 1px solid #e3efed;
+  backdrop-filter: blur(8px);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sidebar-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: 0 6px 14px -4px rgba(31, 181, 127, 0.6);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: #4b5b6b;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.nav-icon {
+  width: 22px;
+  text-align: center;
+}
+
