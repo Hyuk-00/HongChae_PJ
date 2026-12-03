@@ -1,0 +1,210 @@
+/* ===== 전체 틀 ===== */
+.layout {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  background:
+    radial-gradient(circle at 90% 0%, #dcf0ec 0, transparent 40%),
+    linear-gradient(160deg, #eaf5f3 0%, #f5fbfa 100%);
+}
+
+/* ===== 사이드바 ===== */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 28px 18px;
+  background: rgba(255, 255, 255, 0.75);
+  border-right: 1px solid #e3efed;
+  backdrop-filter: blur(8px);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.sidebar-mark {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--color-primary);
+  color: #fff;
+  font-size: 16px;
+  box-shadow: 0 6px 14px -4px rgba(31, 181, 127, 0.6);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: #4b5b6b;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.nav-item:hover {
+  background: #f0f7f5;
+}
+.nav-item.is-active {
+  background: #d9f2ea;
+  color: #128a5e;
+}
+
+.nav-icon {
+  width: 22px;
+  text-align: center;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.sidebar-user {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.sidebar-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.btn-ghost {
+  height: 40px;
+  border: 1.5px solid #e1e8ec;
+  border-radius: 12px;
+  background: #fff;
+  color: #4b5b6b;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.btn-ghost:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ===== 오른쪽 화면 영역 ===== */
+.layout-main {
+  padding: 40px 48px;
+  min-width: 0;
+}
+
+/* ===== 모든 화면에서 같이 쓰는 모양 ===== */
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.page-subtitle {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.card {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow:
+    0 20px 40px -24px rgba(22, 78, 70, 0.25),
+    0 1px 3px rgba(22, 78, 70, 0.05);
+}
+
+.placeholder-card {
+  padding: 48px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* ===== 화면이 좁을 때 (휴대폰): 사이드바를 위쪽 가로 메뉴로 ===== */
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .sidebar {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border-right: none;
+    border-bottom: 1px solid #e3efed;
+  }
+  .sidebar-nav {
+    order: 3;
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .nav-item {
+    white-space: nowrap;
+  }
+  .sidebar-footer {
+    margin: 0 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    padding: 0;
+  }
+  .sidebar-user {
+    display: none;
+  }
+  .btn-ghost {
+    padding: 0 14px;
+  }
+  .layout-main {
+    padding: 24px 16px;
+  }
+}
