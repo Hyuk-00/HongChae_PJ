@@ -8,8 +8,9 @@ const SHOW_COUNT = 3 // 사용률이 높은 순으로 3개만
 /**
  * 홈 - 예산 사용률 요약
  * - budgets: getBudgetStatus 결과 [{ category, limit, spent, rate, over }]
+ * - loading: 불러오는 중이면 true
  */
-export default function BudgetOverview({ budgets }) {
+export default function BudgetOverview({ loading, budgets }) {
   const navigate = useNavigate()
   const top = [...budgets].sort((a, b) => b.rate - a.rate).slice(0, SHOW_COUNT)
 
@@ -25,7 +26,10 @@ export default function BudgetOverview({ budgets }) {
           예산 관리 ›
         </button>
       </header>
-      <ul className="budget-list">
+      {loading ? (
+        <p className="home-state">불러오는 중...</p>
+      ) : (
+        <ul className="budget-list">
           {top.map((b) => {
             const category = getCategory(b.category)
             const tone = b.over
@@ -51,6 +55,7 @@ export default function BudgetOverview({ budgets }) {
             )
           })}
         </ul>
+      )}
     </section>
   )
 }

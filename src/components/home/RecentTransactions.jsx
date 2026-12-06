@@ -23,6 +23,7 @@ export default function RecentTransactions({ month }) {
     [month],
   )
 
+  const loading = result.month !== month
   // 최신 날짜 순으로 5건
   const recent = [...result.list]
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -41,7 +42,10 @@ export default function RecentTransactions({ month }) {
         </button>
       </header>
 
-      <ul className="recent-list">
+      {loading ? (
+        <p className="home-state">불러오는 중...</p>
+      ) : (
+        <ul className="recent-list">
           {recent.map((t) => {
             const category = getCategory(t.category)
             const isIncome = t.type === 'income'
@@ -71,6 +75,7 @@ export default function RecentTransactions({ month }) {
             )
           })}
         </ul>
+      )}
     </section>
   )
 }
