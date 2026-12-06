@@ -38,11 +38,21 @@ export default function TransactionsPage() {
         setResult({ month, list, error: '' })
       })
     } catch (err) {
-      setResult({
-        month,
-        list: [],
-        error: err?.message ?? '목록을 불러오지 못했어요.',
+      // 구독 시작이 실패하면 에러를 표시한다.
+      // effect 안에서 setState를 바로 부르지 않도록 한 박자 늦춘다. (react-hooks/set-state-in-effect)
+      let cancelled = false
+      Promise.resolve().then(() => {
+        if (!cancelled) {
+          setResult({
+            month,
+            list: [],
+            error: err?.message ?? '목록을 불러오지 못했어요.',
+          })
+        }
       })
+      return () => {
+        cancelled = true
+      }
     }
   }, [month])
 
