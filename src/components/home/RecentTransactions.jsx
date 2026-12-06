@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { subscribeTransactions } from '../../services/transactionService'
 import { getCategory } from '../../constants/categories'
 import { formatDateLabel, formatWon, monthRange } from '../../utils/format'
@@ -10,6 +11,7 @@ const RECENT_COUNT = 5
  * - month: "2026-12"
  */
 export default function RecentTransactions({ month }) {
+  const navigate = useNavigate()
   const [result, setResult] = useState({ month: null, list: [] })
 
   // 이번 달 거래를 구독 (추가·수정·삭제되면 자동으로 다시 받음)
@@ -30,6 +32,13 @@ export default function RecentTransactions({ month }) {
     <section className="card home-panel">
       <header className="home-panel-header">
         <h2>최근 거래</h2>
+        <button
+          type="button"
+          className="link-button"
+          onClick={() => navigate('/transactions')}
+        >
+          전체 보기 ›
+        </button>
       </header>
 
       <ul className="recent-list">
@@ -38,7 +47,11 @@ export default function RecentTransactions({ month }) {
             const isIncome = t.type === 'income'
             return (
               <li key={t.id}>
-                <div className="recent-item">
+                <button
+                type="button"
+                className="recent-item"
+                onClick={() => navigate('/transactions')}
+              >
                 <span className="tx-icon" aria-hidden="true">
                   {category.icon}
                 </span>
@@ -53,7 +66,7 @@ export default function RecentTransactions({ month }) {
                 >
                   {isIncome ? '+' : '-'} {formatWon(t.amount)}
                 </span>
-                </div>
+                </button>
               </li>
             )
           })}

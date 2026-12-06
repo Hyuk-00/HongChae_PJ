@@ -53,3 +53,25 @@
   background: none;
   text-align: left;
 }
+
+.link-button {
+  padding: 4px 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.link-button:hover {
+  background: #e3f6ee;
+}
+
+button.recent-item {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button.recent-item:hover {
+  background: #f3f9f7;
+}
