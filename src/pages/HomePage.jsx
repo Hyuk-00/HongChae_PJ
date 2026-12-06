@@ -15,7 +15,7 @@ import './HomePage.css'
 
 /**
  * 홈 화면
- * - 지금 단계: 최근 거래와 예산을 2열로
+ * - 이번 달 합계, 지난달 대비 지출, 최근 거래, 예산 사용률, 빠른 거래 추가
  * - 최근 거래는 subscribeTransactions 구독이라 자동으로 갱신된다.
  */
 export default function HomePage() {
@@ -23,6 +23,8 @@ export default function HomePage() {
   const [summary, setSummary] = useState({ data: null, error: '' })
   const [budgets, setBudgets] = useState({ loaded: false, data: [], error: '' })
   const [modalOpen, setModalOpen] = useState(false)
+  // 값이 바뀌면 합계·예산을 다시 불러온다
+  const [reloadKey, setReloadKey] = useState(0)
 
   // 이번 달 + 지난달 합계 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
   useEffect(() => {
@@ -45,7 +47,7 @@ export default function HomePage() {
     return () => {
       ignore = true
     }
-  }, [month])
+  }, [month, reloadKey])
 
   // 이번 달 예산 사용률 불러오기
   useEffect(() => {
@@ -66,12 +68,14 @@ export default function HomePage() {
     return () => {
       ignore = true
     }
-  }, [month])
+  }, [month, reloadKey])
 
   // 저장이 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
+  // getSummary·getBudgetStatus는 구독이 아니라서, 저장 뒤 직접 다시 불러온다.
   async function handleSave(data) {
     await addTransaction(data)
     setModalOpen(false)
+    setReloadKey((key) => key + 1)
   }
 
   return (
