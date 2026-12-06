@@ -1,39 +1,48 @@
-// 거래 서비스 (mock) — 메모리 배열에 저장한다. 새로고침하면 사라진다.
-// 함수 이름·넣는 값·돌려받는 값은 계약서와 같게 두었으므로,
-// 나중에 이 파일 안쪽만 Firestore로 바꾸면 화면은 고칠 필요가 없다.
-import { createError } from './errors.js';
+// 거래 서비스 — Firestore의 transactions 컬렉션에 저장한다.
+// 함수 이름·넣는 값·돌려받는 값은 계약서와 같아서 화면은 고치지 않아도 된다.
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
+import { db } from '../firebase/config.js';
+import { createError, fromFirestoreError } from './errors.js';
 import { requireUid } from './session.js';
 import { assertAmount, assertCategory, assertDate, assertMemo, assertType, validateTransaction } from './validators.js';
 
-let transactions = []; // 모든 사용자의 거래가 들어 있다 (ownerId로 구분)
-let nextId = 1;
-const listeners = new Set(); // { uid, from, to, callback }
+const COLLECTION = 'transactions';
 
-function copyOf(transaction) {
-  return { ...transaction, createdAt: new Date(transaction.createdAt) };
+// Firestore 문서 → 계약서의 거래 모양 ({ id, ownerId, type, ..., createdAt: Date })
+function toTransaction(snapshot) {
+  const data = snapshot.data({ serverTimestamps: 'estimate' });
+  return { id: snapshot.id, ...data, createdAt: data.createdAt?.toDate?.() ?? new Date() };
 }
 
-function inRange(transaction, from, to) {
-  return (!from || transaction.date >= from) && (!to || transaction.date <= to);
+// 본인 거래만, 기간 안에서, 날짜 최신순으로 가져오는 질의
+function rangeQuery(uid, { from, to } = {}) {
+  const conditions = [where('ownerId', '==', uid)];
+  if (from) conditions.push(where('date', '>=', from));
+  if (to) conditions.push(where('date', '<=', to));
+  return query(collection(db, COLLECTION), ...conditions, orderBy('date', 'desc'));
 }
 
-// 본인 거래만, 날짜 최신순(같은 날은 늦게 만든 순)으로 돌려준다.
-export function listOwnTransactions({ from, to } = {}) {
+// 한 번만 읽어 목록을 돌려준다. (집계·예산 서비스가 쓴다)
+export async function fetchTransactions(range = {}) {
   const uid = requireUid();
-  return transactions
-    .filter((t) => t.ownerId === uid && inRange(t, from, to))
-    .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1))
-    .map(copyOf);
-}
-
-function notifyAll() {
-  for (const listener of listeners) {
-    listener.callback(
-      transactions
-        .filter((t) => t.ownerId === listener.uid && inRange(t, listener.from, listener.to))
-        .sort((a, b) => (a.date === b.date ? b.createdAt - a.createdAt : a.date < b.date ? 1 : -1))
-        .map(copyOf),
-    );
+  try {
+    const snapshot = await getDocs(rangeQuery(uid, range));
+    return snapshot.docs.map(toTransaction);
+  } catch (error) {
+    throw fromFirestoreError(error);
   }
 }
 
@@ -41,26 +50,40 @@ export async function addTransaction(data) {
   const uid = requireUid();
   validateTransaction(data ?? {});
   const { type, amount, category, date, memo = '' } = data;
-  const transaction = {
-    id: `t${nextId++}`,
-    ownerId: uid,
-    type,
-    amount,
-    category,
-    date,
-    memo,
-    createdAt: new Date(),
-  };
-  transactions.push(transaction);
-  notifyAll();
-  return copyOf(transaction);
+  try {
+    const ref = await addDoc(collection(db, COLLECTION), {
+      ownerId: uid,
+      type,
+      amount,
+      category,
+      date,
+      memo,
+      createdAt: serverTimestamp(),
+    });
+    return { id: ref.id, ownerId: uid, type, amount, category, date, memo, createdAt: new Date() };
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
+}
+
+// 내 거래인지 확인하면서 문서를 읽는다. 남의 것·없는 것은 에러로 막는다.
+async function getOwnedDoc(id, uid) {
+  const ref = doc(db, COLLECTION, id);
+  let snapshot;
+  try {
+    snapshot = await getDoc(ref);
+  } catch (error) {
+    throw fromFirestoreError(error); // 남의 문서·없는 문서는 규칙이 permission-denied로 거절한다
+  }
+  if (!snapshot.exists()) throw createError('NOT_FOUND');
+  if (snapshot.data().ownerId !== uid) throw createError('PERMISSION_DENIED');
+  return { ref, snapshot };
 }
 
 export async function updateTransaction(id, changes) {
   const uid = requireUid();
-  const found = transactions.find((t) => t.id === id);
-  if (!found) throw createError('NOT_FOUND');
-  if (found.ownerId !== uid) throw createError('PERMISSION_DENIED');
+  const { ref, snapshot } = await getOwnedDoc(id, uid);
+  const found = snapshot.data();
 
   // 바꿀 칸만 검사하되, type/category는 합친 결과로 짝이 맞는지 본다.
   const allowedKeys = ['type', 'amount', 'category', 'date', 'memo'];
@@ -73,33 +96,35 @@ export async function updateTransaction(id, changes) {
   if ('memo' in safeChanges) assertMemo(safeChanges.memo);
   assertCategory(safeChanges.category ?? found.category, safeChanges.type ?? found.type);
 
-  Object.assign(found, safeChanges);
-  notifyAll();
-  return copyOf(found);
+  try {
+    await updateDoc(ref, safeChanges);
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
+  return { ...toTransaction(snapshot), ...safeChanges };
 }
 
 export async function deleteTransaction(id) {
   const uid = requireUid();
-  const found = transactions.find((t) => t.id === id);
-  if (!found) throw createError('NOT_FOUND');
-  if (found.ownerId !== uid) throw createError('PERMISSION_DENIED');
-  transactions = transactions.filter((t) => t.id !== id);
-  notifyAll();
+  const { ref } = await getOwnedDoc(id, uid);
+  try {
+    await deleteDoc(ref);
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
 }
 
 // 기간 { from, to } 의 거래 목록이 바뀔 때마다 callback(목록)을 실행한다.
-// 구독하는 즉시 현재 목록으로 한 번 실행하고, 돌려받은 함수로 구독을 해제한다.
-export function subscribeTransactions({ from, to } = {}, callback) {
+// 돌려받은 함수를 부르면 구독이 해제된다. (화면의 useEffect가 그대로 쓴다)
+// 로그인하지 않았으면 바로 에러를 던진다. 구독 중 생기는 에러는 onError(에러)로 알린다.
+export function subscribeTransactions({ from, to } = {}, callback, onError) {
   const uid = requireUid();
-  const listener = { uid, from, to, callback };
-  listeners.add(listener);
-  callback(listOwnTransactions({ from, to }));
-  return () => listeners.delete(listener);
-}
-
-// 테스트에서 상태를 비울 때만 쓴다. 화면에서는 부르지 않는다.
-export function __resetTransactionsForTest() {
-  transactions = [];
-  nextId = 1;
-  listeners.clear();
+  return onSnapshot(
+    rangeQuery(uid, { from, to }),
+    (snapshot) => callback(snapshot.docs.map(toTransaction)),
+    (error) => {
+      const serviceError = fromFirestoreError(error);
+      if (onError) onError(serviceError);
+    },
+  );
 }
