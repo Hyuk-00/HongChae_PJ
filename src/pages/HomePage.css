@@ -1,0 +1,174 @@
+/* ===== 홈 화면 ===== */
+/* 합계 카드는 거래 내역 화면의 .summary-cards / .summary-card 모양을 같이 쓴다 */
+
+/* 지난달 대비 증감 */
+.summary-change {
+  font-size: 13px;
+  font-weight: 600;
+}
+.summary-change.is-up {
+  color: var(--color-danger);
+}
+.summary-change.is-down {
+  color: var(--color-primary);
+}
+.summary-change.is-same {
+  color: var(--color-muted);
+}
+
+/* ===== 홈 카드 (최근 거래, 예산) ===== */
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 20px 16px;
+}
+
+.home-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 4px;
+}
+.home-panel-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.recent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+}
+
+.link-button {
+  padding: 4px 6px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.link-button:hover {
+  background: #e3f6ee;
+}
+
+button.recent-item {
+  cursor: pointer;
+  transition: background 0.15s;
+}
+button.recent-item:hover {
+  background: #f3f9f7;
+}
+
+/* ===== 예산 사용률 ===== */
+.budget-list {
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.budget-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.budget-rate {
+  color: var(--color-primary);
+}
+
+.budget-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #edf3f2;
+  overflow: hidden;
+}
+.budget-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+
+.budget-detail {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+/* 80% 이상: 주황 / 초과: 빨강 */
+.budget-item.is-warning .budget-rate {
+  color: var(--color-warning);
+}
+.budget-item.is-warning .budget-bar span {
+  background: var(--color-warning);
+}
+.budget-item.is-over .budget-rate {
+  color: var(--color-danger);
+}
+.budget-item.is-over .budget-bar span {
+  background: var(--color-danger);
+}
+
+/* ===== 불러오는 중 / 에러 ===== */
+.home-state {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.home-state.is-error {
+  color: var(--color-danger);
+}
+
+/* ===== 빈 상태 ===== */
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 12px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.home-empty p {
+  margin: 0;
+}
+
+/* ===== 최근 거래 + 예산을 나란히 (2열) ===== */
+.home-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 16px;
+  align-items: start;
+}
+
+/* ===== 화면이 좁을 때 ===== */
+@media (max-width: 760px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-panel {
+    padding: 16px 12px 12px;
+  }
+}
