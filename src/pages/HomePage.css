@@ -130,3 +130,24 @@ button.recent-item:hover {
 .budget-item.is-over .budget-bar span {
   background: var(--color-danger);
 }
+
+/* ===== 불러오는 중 / 에러 ===== */
+.home-state {
+  margin: 0;
+  padding: 28px 16px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* ===== 빈 상태 ===== */
+.home-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 16px 12px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.home-empty p {
+  margin: 0;
+}

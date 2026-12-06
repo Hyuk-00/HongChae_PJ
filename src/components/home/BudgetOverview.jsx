@@ -28,6 +28,17 @@ export default function BudgetOverview({ loading, budgets }) {
       </header>
       {loading ? (
         <p className="home-state">불러오는 중...</p>
+      ) : top.length === 0 ? (
+        <div className="home-empty">
+          <p>이번 달 예산이 아직 없어요.</p>
+          <button
+            type="button"
+            className="btn-primary-sm"
+            onClick={() => navigate('/budget')}
+          >
+            예산 설정하러 가기
+          </button>
+        </div>
       ) : (
         <ul className="budget-list">
           {top.map((b) => {

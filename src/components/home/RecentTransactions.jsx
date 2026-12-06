@@ -9,8 +9,9 @@ const RECENT_COUNT = 5
 /**
  * 홈 - 이번 달 최근 거래 5건
  * - month: "2026-12"
+ * - onAdd: 빈 상태에서 "거래 추가하기"를 누르면 실행
  */
-export default function RecentTransactions({ month }) {
+export default function RecentTransactions({ month, onAdd }) {
   const navigate = useNavigate()
   const [result, setResult] = useState({ month: null, list: [] })
 
@@ -44,6 +45,13 @@ export default function RecentTransactions({ month }) {
 
       {loading ? (
         <p className="home-state">불러오는 중...</p>
+      ) : recent.length === 0 ? (
+        <div className="home-empty">
+          <p>이번 달 기록이 아직 없어요.</p>
+          <button type="button" className="btn-primary-sm" onClick={onAdd}>
+            거래 추가하기
+          </button>
+        </div>
       ) : (
         <ul className="recent-list">
           {recent.map((t) => {

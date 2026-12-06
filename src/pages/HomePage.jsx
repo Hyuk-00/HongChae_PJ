@@ -15,12 +15,12 @@ import './HomePage.css'
 
 /**
  * 홈 화면
- * - 지금 단계: 합계 카드 + 최근 거래 + 예산 요약 + 빠른 거래 추가
+ * - 지금 단계: 빈 상태 안내
  */
 export default function HomePage() {
   const month = currentMonth()
   const [summary, setSummary] = useState({ data: null })
-  const [budgets, setBudgets] = useState({ data: [] })
+  const [budgets, setBudgets] = useState({ loaded: false, data: [] })
   const [modalOpen, setModalOpen] = useState(false)
 
   // 이번 달 + 지난달 합계 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
@@ -41,7 +41,7 @@ export default function HomePage() {
   useEffect(() => {
     let ignore = false
     getBudgetStatus(month).then((data) => {
-      if (!ignore) setBudgets({ data })
+      if (!ignore) setBudgets({ loaded: true, data })
     })
     return () => {
       ignore = true
@@ -71,15 +71,14 @@ export default function HomePage() {
         </button>
       </header>
 
-      {summary.data && (
-        <SummaryCards
-          current={summary.data.current}
-          previous={summary.data.previous}
-        />
-      )}
+      <SummaryCards
+        loading={summary.data === null}
+        current={summary.data?.current}
+        previous={summary.data?.previous}
+      />
 
-      <RecentTransactions month={month} />
-      <BudgetOverview budgets={budgets.data} />
+      <RecentTransactions month={month} onAdd={() => setModalOpen(true)} />
+      <BudgetOverview loading={!budgets.loaded} budgets={budgets.data} />
 
       {modalOpen && (
         <TransactionModal
