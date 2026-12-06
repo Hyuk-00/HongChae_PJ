@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getSummary } from '../services/summaryService'
 import SummaryCards from '../components/home/SummaryCards'
+import RecentTransactions from '../components/home/RecentTransactions'
 import {
   currentMonth,
   formatMonthLabel,
@@ -11,7 +12,7 @@ import './HomePage.css'
 
 /**
  * 홈 화면
- * - 지금 단계: 이번 달 카드 + 지난달 대비 지출 증감
+ * - 지금 단계: 합계 카드 + 최근 거래 5건
  */
 export default function HomePage() {
   const month = currentMonth()
@@ -46,6 +47,8 @@ export default function HomePage() {
           previous={summary.data.previous}
         />
       )}
+
+      <RecentTransactions month={month} />
     </div>
   )
 }

@@ -15,3 +15,41 @@
 .summary-change.is-same {
   color: var(--color-muted);
 }
+
+/* ===== 홈 카드 (최근 거래, 예산) ===== */
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 20px 16px;
+}
+
+.home-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 4px;
+}
+.home-panel-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.recent-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 14px;
+  background: none;
+  text-align: left;
+}

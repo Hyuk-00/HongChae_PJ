@@ -1,0 +1,63 @@
+import { useEffect, useState } from 'react'
+import { subscribeTransactions } from '../../services/transactionService'
+import { getCategory } from '../../constants/categories'
+import { formatDateLabel, formatWon, monthRange } from '../../utils/format'
+
+const RECENT_COUNT = 5
+
+/**
+ * 홈 - 이번 달 최근 거래 5건
+ * - month: "2026-12"
+ */
+export default function RecentTransactions({ month }) {
+  const [result, setResult] = useState({ month: null, list: [] })
+
+  // 이번 달 거래를 구독 (추가·수정·삭제되면 자동으로 다시 받음)
+  useEffect(
+    () =>
+      subscribeTransactions(monthRange(month), (list) => {
+        setResult({ month, list })
+      }),
+    [month],
+  )
+
+  // 최신 날짜 순으로 5건
+  const recent = [...result.list]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, RECENT_COUNT)
+
+  return (
+    <section className="card home-panel">
+      <header className="home-panel-header">
+        <h2>최근 거래</h2>
+      </header>
+
+      <ul className="recent-list">
+          {recent.map((t) => {
+            const category = getCategory(t.category)
+            const isIncome = t.type === 'income'
+            return (
+              <li key={t.id}>
+                <div className="recent-item">
+                <span className="tx-icon" aria-hidden="true">
+                  {category.icon}
+                </span>
+                <span className="tx-info">
+                  <span className="tx-title">{t.memo || category.label}</span>
+                  <span className="tx-sub">
+                    {formatDateLabel(t.date)} · {category.label}
+                  </span>
+                </span>
+                <span
+                  className={`tx-amount ${isIncome ? 'is-income' : 'is-expense'}`}
+                >
+                  {isIncome ? '+' : '-'} {formatWon(t.amount)}
+                </span>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+    </section>
+  )
+}
