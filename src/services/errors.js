@@ -28,3 +28,19 @@ export class ServiceError extends Error {
 export function createError(code) {
   return new ServiceError(code);
 }
+
+// Firestore가 던지는 에러를 계약서의 에러({ code, message })로 바꾼다.
+// 이미 우리가 만든 에러면 그대로 돌려준다.
+export function fromFirestoreError(error) {
+  if (error instanceof ServiceError) return error;
+  // 인덱스가 없을 때의 만들기 링크가 콘솔에 나오도록 원본을 남겨 둔다.
+  console.error('[Firestore]', error);
+  switch (error?.code) {
+    case 'permission-denied':
+      return createError('PERMISSION_DENIED');
+    case 'unauthenticated':
+      return createError('NOT_LOGGED_IN');
+    default:
+      return createError('SAVE_FAILED');
+  }
+}
