@@ -162,3 +162,13 @@ button.recent-item:hover {
   gap: 16px;
   align-items: start;
 }
+
+/* ===== 화면이 좁을 때 ===== */
+@media (max-width: 760px) {
+  .home-grid {
+    grid-template-columns: 1fr;
+  }
+  .home-panel {
+    padding: 16px 12px 12px;
+  }
+}
