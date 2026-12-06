@@ -15,7 +15,7 @@ import './HomePage.css'
 
 /**
  * 홈 화면
- * - 지금 단계: 에러 상태 안내
+ * - 지금 단계: 최근 거래와 예산을 2열로
  * - 최근 거래는 subscribeTransactions 구독이라 자동으로 갱신된다.
  */
 export default function HomePage() {
@@ -98,12 +98,14 @@ export default function HomePage() {
         previous={summary.data?.previous}
       />
 
-      <RecentTransactions month={month} onAdd={() => setModalOpen(true)} />
-      <BudgetOverview
-        loading={!budgets.loaded}
-        error={budgets.error}
-        budgets={budgets.data}
-      />
+      <div className="home-grid">
+        <RecentTransactions month={month} onAdd={() => setModalOpen(true)} />
+        <BudgetOverview
+          loading={!budgets.loaded}
+          error={budgets.error}
+          budgets={budgets.data}
+        />
+      </div>
 
       {modalOpen && (
         <TransactionModal
