@@ -1,6 +1,6 @@
 // Firebase 초기화 — 앱 전체에서 하나의 인스턴스만 만들어 공유한다 (Singleton)
 import { initializeApp } from 'firebase/app';
-import { getAuth } from 'firebase/auth';
+import { browserSessionPersistence, getAuth, initializeAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -13,5 +13,14 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app); // 로그인
+// 로그인 — 세션 단위로 유지한다: 새로고침은 유지, 탭을 닫으면 로그아웃.
+// 개발 중 모듈이 다시 불러와져 이미 초기화된 경우에는 기존 것을 쓴다.
+function createAuth() {
+  try {
+    return initializeAuth(app, { persistence: browserSessionPersistence });
+  } catch {
+    return getAuth(app);
+  }
+}
+export const auth = createAuth();
 export const db = getFirestore(app); // 데이터 저장
