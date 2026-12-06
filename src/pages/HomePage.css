@@ -1,8 +1,2 @@
 /* ===== 홈 화면 ===== */
 /* 합계 카드는 거래 내역 화면의 .summary-cards / .summary-card 모양을 같이 쓴다 */
-
-/* 임시: 합계를 글자로 표시 (다음 단계에서 카드로 바뀜) */
-.home-temp {
-  margin: 0;
-  color: var(--color-muted);
-}

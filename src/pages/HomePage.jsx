@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react'
 import { getSummary } from '../services/summaryService'
-import {
-  currentMonth,
-  formatMonthLabel,
-  formatWon,
-  monthRange,
-} from '../utils/format'
+import SummaryCards from '../components/home/SummaryCards'
+import { currentMonth, formatMonthLabel, monthRange } from '../utils/format'
 import './HomePage.css'
 
 /**
  * 홈 화면
- * - 지금 단계: 이번 달 합계를 getSummary로 불러와 글자로 표시
+ * - 지금 단계: 이번 달 수입/지출/잔액 카드
  */
 export default function HomePage() {
   const month = currentMonth()
@@ -36,13 +32,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      {summary.data && (
-        <p className="home-temp">
-          수입 {formatWon(summary.data.income)} · 지출{' '}
-          {formatWon(summary.data.expense)} · 잔액{' '}
-          {formatWon(summary.data.balance)}
-        </p>
-      )}
+      {summary.data && <SummaryCards current={summary.data} />}
     </div>
   )
 }
