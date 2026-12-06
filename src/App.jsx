@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 import AppLayout from './layouts/AppLayout'
 import TransactionsPage from './pages/TransactionsPage'
+import HomePage from './pages/HomePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import { signIn, signUp, signOut, onAuthChange } from './services/authService'
 
@@ -27,15 +28,7 @@ export default function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<AppLayout user={user} onSignOut={signOut} />}>
-          <Route
-            index
-            element={
-              <PlaceholderPage
-                title="홈"
-                description="이번 달 수입과 지출을 한눈에 볼 수 있어요."
-              />
-            }
-          />
+          <Route index element={<HomePage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route
             path="stats"
