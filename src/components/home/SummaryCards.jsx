@@ -14,11 +14,18 @@ function expenseChange(current, previous) {
 /**
  * 홈 - 이번 달 수입 / 지출 / 잔액 카드
  * - current, previous: getSummary 결과 { income, expense, balance }
- * - loading: 아직 불러오는 중이면 true
+ * - loading: 아직 불러오는 중이면 true / error: 실패 메시지
  */
-export default function SummaryCards({ loading, current, previous }) {
+export default function SummaryCards({ loading, error, current, previous }) {
   if (loading) {
     return <section className="card home-state">합계를 불러오는 중...</section>
+  }
+  if (error) {
+    return (
+      <section className="card home-state is-error" role="alert">
+        {error}
+      </section>
+    )
   }
 
   const change = expenseChange(current.expense, previous?.expense)

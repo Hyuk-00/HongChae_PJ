@@ -13,16 +13,22 @@ const RECENT_COUNT = 5
  */
 export default function RecentTransactions({ month, onAdd }) {
   const navigate = useNavigate()
-  const [result, setResult] = useState({ month: null, list: [] })
+  const [result, setResult] = useState({ month: null, list: [], error: '' })
 
   // 이번 달 거래를 구독 (추가·수정·삭제되면 자동으로 다시 받음)
-  useEffect(
-    () =>
-      subscribeTransactions(monthRange(month), (list) => {
-        setResult({ month, list })
-      }),
-    [month],
-  )
+  useEffect(() => {
+    try {
+      return subscribeTransactions(monthRange(month), (list) => {
+        setResult({ month, list, error: '' })
+      })
+    } catch (err) {
+      setResult({
+        month,
+        list: [],
+        error: err?.message ?? '최근 거래를 불러오지 못했어요.',
+      })
+    }
+  }, [month])
 
   const loading = result.month !== month
   // 최신 날짜 순으로 5건
@@ -45,6 +51,10 @@ export default function RecentTransactions({ month, onAdd }) {
 
       {loading ? (
         <p className="home-state">불러오는 중...</p>
+      ) : result.error ? (
+        <p className="home-state is-error" role="alert">
+          {result.error}
+        </p>
       ) : recent.length === 0 ? (
         <div className="home-empty">
           <p>이번 달 기록이 아직 없어요.</p>

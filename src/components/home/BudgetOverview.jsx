@@ -9,8 +9,9 @@ const SHOW_COUNT = 3 // 사용률이 높은 순으로 3개만
  * 홈 - 예산 사용률 요약
  * - budgets: getBudgetStatus 결과 [{ category, limit, spent, rate, over }]
  * - loading: 불러오는 중이면 true
+ * - error: 실패 메시지
  */
-export default function BudgetOverview({ loading, budgets }) {
+export default function BudgetOverview({ loading, error, budgets }) {
   const navigate = useNavigate()
   const top = [...budgets].sort((a, b) => b.rate - a.rate).slice(0, SHOW_COUNT)
 
@@ -28,6 +29,10 @@ export default function BudgetOverview({ loading, budgets }) {
       </header>
       {loading ? (
         <p className="home-state">불러오는 중...</p>
+      ) : error ? (
+        <p className="home-state is-error" role="alert">
+          {error}
+        </p>
       ) : top.length === 0 ? (
         <div className="home-empty">
           <p>이번 달 예산이 아직 없어요.</p>

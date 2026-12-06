@@ -138,6 +138,9 @@ button.recent-item:hover {
   color: var(--color-muted);
   text-align: center;
 }
+.home-state.is-error {
+  color: var(--color-danger);
+}
 
 /* ===== 빈 상태 ===== */
 .home-empty {
