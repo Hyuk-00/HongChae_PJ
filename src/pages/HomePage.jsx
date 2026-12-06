@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { getBudgetStatus, getSummary } from '../services/summaryService'
+import { addTransaction } from '../services/transactionService'
 import SummaryCards from '../components/home/SummaryCards'
 import RecentTransactions from '../components/home/RecentTransactions'
 import BudgetOverview from '../components/home/BudgetOverview'
+import TransactionModal from '../components/TransactionModal'
 import {
   currentMonth,
   formatMonthLabel,
@@ -13,12 +15,13 @@ import './HomePage.css'
 
 /**
  * 홈 화면
- * - 지금 단계: 합계 카드 + 최근 거래 + 예산 사용률 요약
+ * - 지금 단계: 합계 카드 + 최근 거래 + 예산 요약 + 빠른 거래 추가
  */
 export default function HomePage() {
   const month = currentMonth()
   const [summary, setSummary] = useState({ data: null })
   const [budgets, setBudgets] = useState({ data: [] })
+  const [modalOpen, setModalOpen] = useState(false)
 
   // 이번 달 + 지난달 합계 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
   useEffect(() => {
@@ -45,6 +48,12 @@ export default function HomePage() {
     }
   }, [month])
 
+  // 저장이 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
+  async function handleSave(data) {
+    await addTransaction(data)
+    setModalOpen(false)
+  }
+
   return (
     <div className="page">
       <header className="page-header">
@@ -52,6 +61,14 @@ export default function HomePage() {
           <h1>홈</h1>
           <p className="page-subtitle">{formatMonthLabel(month)} 한눈에 보기</p>
         </div>
+        <button
+          type="button"
+          className="btn-add"
+          onClick={() => setModalOpen(true)}
+          aria-label="거래 추가"
+        >
+          +
+        </button>
       </header>
 
       {summary.data && (
@@ -63,6 +80,14 @@ export default function HomePage() {
 
       <RecentTransactions month={month} />
       <BudgetOverview budgets={budgets.data} />
+
+      {modalOpen && (
+        <TransactionModal
+          mode="add"
+          onSave={handleSave}
+          onClose={() => setModalOpen(false)}
+        />
+      )}
     </div>
   )
 }
