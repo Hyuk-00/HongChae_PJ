@@ -29,11 +29,12 @@ const MODES = {
  */
 export default function AuthPage({ onLogin, onSignUp }) {
   const [mode, setMode] = useState('login')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(() => readRememberedEmail())
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [remember, setRemember] = useState(() => readRememberedEmail() !== '')
 
   const text = MODES[mode]
   const isSignup = mode === 'signup'
@@ -65,6 +66,7 @@ export default function AuthPage({ onLogin, onSignUp }) {
         await onSignUp(email.trim(), password)
       } else {
         await onLogin(email.trim(), password)
+        saveRememberedEmail(email.trim(), remember)
       }
     } catch (err) {
       setError(err?.message ?? '알 수 없는 오류가 발생했어요.')
@@ -167,6 +169,18 @@ export default function AuthPage({ onLogin, onSignUp }) {
               </label>
             )}
 
+            {!isSignup && (
+              <label className="remember">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  disabled={loading}
+                />
+                이메일 기억하기
+              </label>
+            )}
+
             {error && (
               <p className="auth-error" role="alert">
                 {error}
@@ -188,4 +202,24 @@ export default function AuthPage({ onLogin, onSignUp }) {
       </div>
     </div>
   )
+}
+
+// 이메일 기억하기: 브라우저(localStorage)에 이메일만 저장한다. 비밀번호는 저장하지 않는다.
+const REMEMBER_KEY = 'household.rememberedEmail'
+
+function readRememberedEmail() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) ?? ''
+  } catch {
+    return '' // 저장소를 쓸 수 없는 환경이면 그냥 빈칸
+  }
+}
+
+function saveRememberedEmail(email, remember) {
+  try {
+    if (remember) localStorage.setItem(REMEMBER_KEY, email)
+    else localStorage.removeItem(REMEMBER_KEY)
+  } catch {
+    // 저장에 실패해도 로그인에는 영향 없음
+  }
 }
