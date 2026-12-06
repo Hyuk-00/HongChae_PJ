@@ -1,2 +1,17 @@
 /* ===== 홈 화면 ===== */
 /* 합계 카드는 거래 내역 화면의 .summary-cards / .summary-card 모양을 같이 쓴다 */
+
+/* 지난달 대비 증감 */
+.summary-change {
+  font-size: 13px;
+  font-weight: 600;
+}
+.summary-change.is-up {
+  color: var(--color-danger);
+}
+.summary-change.is-down {
+  color: var(--color-primary);
+}
+.summary-change.is-same {
+  color: var(--color-muted);
+}

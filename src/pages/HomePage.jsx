@@ -1,22 +1,30 @@
 import { useEffect, useState } from 'react'
 import { getSummary } from '../services/summaryService'
 import SummaryCards from '../components/home/SummaryCards'
-import { currentMonth, formatMonthLabel, monthRange } from '../utils/format'
+import {
+  currentMonth,
+  formatMonthLabel,
+  monthRange,
+  shiftMonth,
+} from '../utils/format'
 import './HomePage.css'
 
 /**
  * 홈 화면
- * - 지금 단계: 이번 달 수입/지출/잔액 카드
+ * - 지금 단계: 이번 달 카드 + 지난달 대비 지출 증감
  */
 export default function HomePage() {
   const month = currentMonth()
   const [summary, setSummary] = useState({ data: null })
 
-  // 이번 달 합계 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
+  // 이번 달 + 지난달 합계 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
   useEffect(() => {
     let ignore = false
-    getSummary({ ...monthRange(month), groupBy: 'category' }).then((data) => {
-      if (!ignore) setSummary({ data })
+    Promise.all([
+      getSummary({ ...monthRange(month), groupBy: 'category' }),
+      getSummary({ ...monthRange(shiftMonth(month, -1)), groupBy: 'category' }),
+    ]).then(([current, previous]) => {
+      if (!ignore) setSummary({ data: { current, previous } })
     })
     return () => {
       ignore = true
@@ -32,7 +40,12 @@ export default function HomePage() {
         </div>
       </header>
 
-      {summary.data && <SummaryCards current={summary.data} />}
+      {summary.data && (
+        <SummaryCards
+          current={summary.data.current}
+          previous={summary.data.previous}
+        />
+      )}
     </div>
   )
 }
