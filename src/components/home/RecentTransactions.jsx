@@ -15,18 +15,28 @@ export default function RecentTransactions({ month, onAdd }) {
   const navigate = useNavigate()
   const [result, setResult] = useState({ month: null, list: [], error: '' })
 
-  // 이번 달 거래를 구독 (추가·수정·삭제되면 자동으로 다시 받음)
+    // 이번 달 거래를 구독 (추가·수정·삭제되면 자동으로 다시 받음)
   useEffect(() => {
     try {
       return subscribeTransactions(monthRange(month), (list) => {
         setResult({ month, list, error: '' })
       })
     } catch (err) {
-      setResult({
-        month,
-        list: [],
-        error: err?.message ?? '최근 거래를 불러오지 못했어요.',
+      // 구독 시작이 실패하면 에러를 표시한다.
+      // effect 안에서 setState를 바로 부르지 않도록 한 박자 늦춘다. (react-hooks/set-state-in-effect)
+      let cancelled = false
+      Promise.resolve().then(() => {
+        if (!cancelled) {
+          setResult({
+            month,
+            list: [],
+            error: err?.message ?? '최근 거래를 불러오지 못했어요.',
+          })
+        }
       })
+      return () => {
+        cancelled = true
+      }
     }
   }, [month])
 
