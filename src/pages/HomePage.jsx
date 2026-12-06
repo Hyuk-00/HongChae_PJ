@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { getBudgetStatus, getSummary } from '../services/summaryService'
+import { getSummary } from '../services/summaryService'
+import { getBudgetStatus } from '../services/budgetService'
 import { addTransaction } from '../services/transactionService'
 import SummaryCards from '../components/home/SummaryCards'
 import RecentTransactions from '../components/home/RecentTransactions'
