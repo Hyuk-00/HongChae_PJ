@@ -1,5 +1,8 @@
-// 집계 서비스 (mock) — 본인 거래를 기간·묶음 기준으로 합친다.
-import { listOwnTransactions } from './transactionService.js';
+// 집계 서비스 — 본인 거래를 기간·묶음 기준으로 합친다.
+import { fetchTransactions } from './transactionService.js';
+
+// 계약서는 getBudgetStatus를 집계 쪽에 함께 적어 두었고 화면도 여기서 가져오므로, 예산 서비스의 함수를 그대로 내보낸다.
+export { getBudgetStatus } from './budgetService.js';
 import { createError } from './errors.js';
 
 const GROUP_KEYS = {
@@ -16,7 +19,7 @@ export async function getSummary({ from, to, groupBy = 'day' } = {}) {
   let income = 0;
   let expense = 0;
 
-  for (const t of listOwnTransactions({ from, to })) {
+  for (const t of await fetchTransactions({ from, to })) {
     const key = keyOf(t);
     const item = grouped.get(key) ?? { key, income: 0, expense: 0 };
     if (t.type === 'income') {
