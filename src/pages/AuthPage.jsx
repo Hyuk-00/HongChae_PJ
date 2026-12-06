@@ -34,6 +34,7 @@ export default function AuthPage({ onLogin, onSignUp }) {
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [remember, setRemember] = useState(false)
 
   const text = MODES[mode]
   const isSignup = mode === 'signup'
@@ -164,6 +165,18 @@ export default function AuthPage({ onLogin, onSignUp }) {
                 {passwordMismatch && (
                   <small className="field-error">비밀번호가 서로 달라요.</small>
                 )}
+              </label>
+            )}
+
+            {!isSignup && (
+              <label className="remember">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  disabled={loading}
+                />
+                이메일 기억하기
               </label>
             )}
 
