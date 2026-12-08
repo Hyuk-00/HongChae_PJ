@@ -6,6 +6,7 @@ import {
   currentMonth,
   formatMonthLabel,
   formatWon,
+  shiftMonth,
 } from '../utils/format'
 import './BudgetPage.css'
 
@@ -31,10 +32,10 @@ function toneOf(status) {
 
 /**
  * 예산 화면
- * - 지금 단계: 예산 설정 창에서 setBudget으로 저장하고 다시 불러오기
+ * - 지금 단계: 월 이동
  */
 export default function BudgetPage() {
-  const month = currentMonth()
+  const [month, setMonth] = useState(currentMonth())
   // 저장한 뒤 값을 바꿔서 예산 현황을 다시 불러온다 (getBudgetStatus는 구독이 아님)
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState({ month: null, budgets: [] })
@@ -52,6 +53,7 @@ export default function BudgetPage() {
     }
   }, [month, reloadKey])
   const rows = mergeWithCategories(result.budgets)
+  const isCurrentMonth = month >= currentMonth()
 
   // 저장이 실패하면 에러가 그대로 창(BudgetModal)으로 전달되어 표시된다.
   async function handleSave(limit) {
@@ -72,7 +74,22 @@ export default function BudgetPage() {
       </header>
 
       <div className="month-nav">
+        <button
+          type="button"
+          onClick={() => setMonth((m) => shiftMonth(m, -1))}
+          aria-label="이전 달"
+        >
+          ‹
+        </button>
         <strong>{formatMonthLabel(month)}</strong>
+        <button
+          type="button"
+          onClick={() => setMonth((m) => shiftMonth(m, 1))}
+          disabled={isCurrentMonth}
+          aria-label="다음 달"
+        >
+          ›
+        </button>
       </div>
 
         <section className="bp-grid">
