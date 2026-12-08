@@ -107,3 +107,23 @@
   color: var(--color-muted);
   font-size: 14px;
 }
+
+/* ===== 불러오는 중 / 에러 / 안내 ===== */
+.bp-state {
+  margin: 0;
+  padding: 40px 24px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.bp-state.is-error {
+  color: var(--color-danger);
+}
+
+.bp-hint {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #e3f6ee;
+  color: #128a5e;
+  font-size: 14px;
+}

@@ -32,26 +32,38 @@ function toneOf(status) {
 
 /**
  * 예산 화면
- * - 지금 단계: 월 이동
+ * - 카테고리별 예산 현황, 설정, 월 이동, 불러오는 중 / 빈 상태 / 에러
  */
 export default function BudgetPage() {
   const [month, setMonth] = useState(currentMonth())
   // 저장한 뒤 값을 바꿔서 예산 현황을 다시 불러온다 (getBudgetStatus는 구독이 아님)
   const [reloadKey, setReloadKey] = useState(0)
-  const [result, setResult] = useState({ month: null, budgets: [] })
+  const [result, setResult] = useState({ month: null, budgets: [], error: '' })
   // null: 창 닫힘 / { category, status }: 그 카테고리 예산 설정 중
   const [editing, setEditing] = useState(null)
 
   // 이 달의 예산 현황 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
   useEffect(() => {
     let ignore = false
-    getBudgetStatus(month).then((budgets) => {
-      if (!ignore) setResult({ month, budgets })
-    })
+    getBudgetStatus(month)
+      .then((budgets) => {
+        if (!ignore) setResult({ month, budgets, error: '' })
+      })
+      .catch((err) => {
+        if (!ignore) {
+          setResult({
+            month,
+            budgets: [],
+            error: err?.message ?? '예산을 불러오지 못했어요.',
+          })
+        }
+      })
     return () => {
       ignore = true
     }
   }, [month, reloadKey])
+
+  const loading = result.month !== month
   const rows = mergeWithCategories(result.budgets)
   const isCurrentMonth = month >= currentMonth()
 
@@ -92,42 +104,58 @@ export default function BudgetPage() {
         </button>
       </div>
 
-        <section className="bp-grid">
-          {rows.map(({ category, status }) => {
-            const tone = toneOf(status)
-            return (
-              <button
-                key={category.value}
-                type="button"
-                className={`card bp-card ${tone.className}`}
-                onClick={() => setEditing({ category, status })}
-              >
-                <div className="bp-card-head">
-                  <span className="bp-card-name">
-                    <span aria-hidden="true">{category.icon}</span>{' '}
-                    {category.label}
-                  </span>
-                  {tone.label && <span className="bp-badge">{tone.label}</span>}
-                </div>
-                {status ? (
-                  <>
-                    <div className="bp-card-rate">{status.rate}%</div>
-                    <div className="bp-bar">
-                      <span
-                        style={{ width: `${Math.min(status.rate, 100)}%` }}
-                      />
-                    </div>
-                    <div className="bp-card-detail">
-                      {formatWon(status.spent)} / {formatWon(status.limit)}
-                    </div>
-                  </>
-                ) : (
-                  <p className="bp-card-empty">예산 미설정 · 눌러서 정하기</p>
-                )}
-              </button>
-            )
-          })}
+      {loading ? (
+        <section className="card bp-state">불러오는 중...</section>
+      ) : result.error ? (
+        <section className="card bp-state is-error" role="alert">
+          {result.error}
         </section>
+      ) : (
+        <>
+          {result.budgets.length === 0 && (
+            <p className="bp-hint">
+              {formatMonthLabel(month)} 예산이 아직 없어요. 카테고리를 눌러
+              예산을 정해 보세요.
+            </p>
+          )}
+          <section className="bp-grid">
+            {rows.map(({ category, status }) => {
+              const tone = toneOf(status)
+              return (
+                <button
+                  key={category.value}
+                  type="button"
+                  className={`card bp-card ${tone.className}`}
+                  onClick={() => setEditing({ category, status })}
+                >
+                  <div className="bp-card-head">
+                    <span className="bp-card-name">
+                      <span aria-hidden="true">{category.icon}</span>{' '}
+                      {category.label}
+                    </span>
+                    {tone.label && <span className="bp-badge">{tone.label}</span>}
+                  </div>
+                  {status ? (
+                    <>
+                      <div className="bp-card-rate">{status.rate}%</div>
+                      <div className="bp-bar">
+                        <span
+                          style={{ width: `${Math.min(status.rate, 100)}%` }}
+                        />
+                      </div>
+                      <div className="bp-card-detail">
+                        {formatWon(status.spent)} / {formatWon(status.limit)}
+                      </div>
+                    </>
+                  ) : (
+                    <p className="bp-card-empty">예산 미설정 · 눌러서 정하기</p>
+                  )}
+                </button>
+              )
+            })}
+          </section>
+        </>
+      )}
 
       {editing && (
         <BudgetModal
