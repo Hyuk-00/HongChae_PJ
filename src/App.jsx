@@ -4,6 +4,7 @@ import AuthPage from './pages/AuthPage'
 import AppLayout from './layouts/AppLayout'
 import TransactionsPage from './pages/TransactionsPage'
 import HomePage from './pages/HomePage'
+import BudgetPage from './pages/BudgetPage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import { signIn, signUp, signOut, onAuthChange } from './services/authService'
 
@@ -39,15 +40,7 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="budget"
-            element={
-              <PlaceholderPage
-                title="예산"
-                description="카테고리별 예산을 정하고 사용률을 확인해요."
-              />
-            }
-          />
+          <Route path="budget" element={<BudgetPage />} />
           {/* 없는 주소로 들어오면 홈으로 */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

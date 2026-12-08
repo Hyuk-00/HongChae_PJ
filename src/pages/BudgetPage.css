@@ -1,0 +1,129 @@
+/* ===== 예산 화면 ===== */
+/* 월 이동 버튼은 거래 내역 화면의 .month-nav 모양을 같이 쓴다 */
+
+/* ===== 카테고리별 예산 카드 ===== */
+.bp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.bp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1.5px solid transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
+}
+.bp-card:hover {
+  border-color: #cdeee1;
+}
+.bp-card:active {
+  transform: translateY(1px);
+}
+
+.bp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bp-card-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bp-card-rate {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.bp-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #edf3f2;
+  overflow: hidden;
+}
+.bp-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+
+.bp-card-detail {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.bp-card-empty {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* 80% 이상: 주황 / 초과: 빨강 (색만으로 구분하지 않도록 배지 글자도 함께) */
+.bp-badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bp-card.is-warning .bp-card-rate {
+  color: var(--color-warning);
+}
+.bp-card.is-warning .bp-bar span {
+  background: var(--color-warning);
+}
+.bp-card.is-warning .bp-badge {
+  background: #fff3dc;
+  color: #a86a00;
+}
+
+.bp-card.is-over .bp-card-rate {
+  color: var(--color-danger);
+}
+.bp-card.is-over .bp-bar span {
+  background: var(--color-danger);
+}
+.bp-card.is-over .bp-badge {
+  background: #fdecec;
+  color: #c53030;
+}
+
+/* 예산 설정 창: 거래 창(TransactionModal.css) 모양을 같이 쓰고, 부제목만 추가 */
+.bp-modal-sub {
+  margin: -10px 0 18px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+/* ===== 불러오는 중 / 에러 / 안내 ===== */
+.bp-state {
+  margin: 0;
+  padding: 40px 24px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.bp-state.is-error {
+  color: var(--color-danger);
+}
+
+.bp-hint {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: #e3f6ee;
+  color: #128a5e;
+  font-size: 14px;
+}
