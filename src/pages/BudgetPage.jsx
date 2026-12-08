@@ -1,12 +1,24 @@
 import { useEffect, useState } from 'react'
 import { getBudgetStatus } from '../services/budgetService'
-import { getCategory } from '../constants/categories'
-import { currentMonth, formatMonthLabel, formatWon } from '../utils/format'
+import { CATEGORIES } from '../constants/categories'
+import {
+  currentMonth,
+  formatMonthLabel,
+  formatWon,
+} from '../utils/format'
 import './BudgetPage.css'
+
+// 지출 카테고리 전체에 예산 현황을 붙인다. 예산이 없는 카테고리는 status: null
+function mergeWithCategories(budgets) {
+  return CATEGORIES.expense.map((category) => ({
+    category,
+    status: budgets.find((b) => b.category === category.value) ?? null,
+  }))
+}
 
 /**
  * 예산 화면
- * - 지금 단계: getBudgetStatus로 이번 달 예산 현황을 불러와 글자로 표시
+ * - 지금 단계: 카테고리별 예산 카드와 사용률 막대
  */
 export default function BudgetPage() {
   const month = currentMonth()
@@ -22,6 +34,7 @@ export default function BudgetPage() {
       ignore = true
     }
   }, [month])
+  const rows = mergeWithCategories(result.budgets)
 
   return (
     <div className="page">
@@ -38,14 +51,39 @@ export default function BudgetPage() {
         <strong>{formatMonthLabel(month)}</strong>
       </div>
 
-      <ul className="bp-temp">
-        {result.budgets.map((b) => (
-          <li key={b.category}>
-            {getCategory(b.category).label}: {formatWon(b.spent)} /{' '}
-            {formatWon(b.limit)} ({b.rate}%)
-          </li>
-        ))}
-      </ul>
+        <section className="bp-grid">
+          {rows.map(({ category, status }) => {
+            return (
+              <button
+                key={category.value}
+                type="button"
+                className={'card bp-card'}
+              >
+                <div className="bp-card-head">
+                  <span className="bp-card-name">
+                    <span aria-hidden="true">{category.icon}</span>{' '}
+                    {category.label}
+                  </span>
+                </div>
+                {status ? (
+                  <>
+                    <div className="bp-card-rate">{status.rate}%</div>
+                    <div className="bp-bar">
+                      <span
+                        style={{ width: `${Math.min(status.rate, 100)}%` }}
+                      />
+                    </div>
+                    <div className="bp-card-detail">
+                      {formatWon(status.spent)} / {formatWon(status.limit)}
+                    </div>
+                  </>
+                ) : (
+                  <p className="bp-card-empty">예산 미설정 · 눌러서 정하기</p>
+                )}
+              </button>
+            )
+          })}
+        </section>
     </div>
   )
 }

@@ -1,10 +1,72 @@
 /* ===== 예산 화면 ===== */
 /* 월 이동 버튼은 거래 내역 화면의 .month-nav 모양을 같이 쓴다 */
 
-/* 임시: 예산 현황을 글자로 표시 (다음 단계에서 카드로 바뀜) */
-.bp-temp {
-  margin: 0;
-  padding-left: 20px;
-  color: #4b5b6b;
-  line-height: 1.8;
+/* ===== 카테고리별 예산 카드 ===== */
+.bp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.bp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 20px;
+  border: 1.5px solid transparent;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.1s;
+}
+.bp-card:hover {
+  border-color: #cdeee1;
+}
+.bp-card:active {
+  transform: translateY(1px);
+}
+
+.bp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bp-card-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.bp-card-rate {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.bp-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: #edf3f2;
+  overflow: hidden;
+}
+.bp-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-primary);
+}
+
+.bp-card-detail {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.bp-card-empty {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
 }
