@@ -100,3 +100,10 @@
   background: #fdecec;
   color: #c53030;
 }
+
+/* 예산 설정 창: 거래 창(TransactionModal.css) 모양을 같이 쓰고, 부제목만 추가 */
+.bp-modal-sub {
+  margin: -10px 0 18px;
+  color: var(--color-muted);
+  font-size: 14px;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { getBudgetStatus } from '../services/budgetService'
+import BudgetModal from '../components/BudgetModal'
 import { CATEGORIES } from '../constants/categories'
 import {
   currentMonth,
@@ -30,11 +31,13 @@ function toneOf(status) {
 
 /**
  * 예산 화면
- * - 지금 단계: 80% 이상 주황 / 초과 빨강 표시
+ * - 지금 단계: 카드를 누르면 예산 설정 창 (저장은 다음 단계)
  */
 export default function BudgetPage() {
   const month = currentMonth()
   const [result, setResult] = useState({ month: null, budgets: [] })
+  // null: 창 닫힘 / { category, status }: 그 카테고리 예산 설정 중
+  const [editing, setEditing] = useState(null)
 
   // 이 달의 예산 현황 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
   useEffect(() => {
@@ -47,6 +50,11 @@ export default function BudgetPage() {
     }
   }, [month])
   const rows = mergeWithCategories(result.budgets)
+
+  // 저장 연결은 다음 단계에서. 지금은 창만 닫는다.
+  async function handleSave() {
+    setEditing(null)
+  }
 
   return (
     <div className="page">
@@ -71,6 +79,7 @@ export default function BudgetPage() {
                 key={category.value}
                 type="button"
                 className={`card bp-card ${tone.className}`}
+                onClick={() => setEditing({ category, status })}
               >
                 <div className="bp-card-head">
                   <span className="bp-card-name">
@@ -98,6 +107,16 @@ export default function BudgetPage() {
             )
           })}
         </section>
+
+      {editing && (
+        <BudgetModal
+          category={editing.category}
+          month={month}
+          initialLimit={editing.status?.limit}
+          onSave={handleSave}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
   )
 }
