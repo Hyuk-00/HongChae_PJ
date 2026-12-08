@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { getBudgetStatus } from '../services/budgetService'
+import { getBudgetStatus, setBudget } from '../services/budgetService'
 import BudgetModal from '../components/BudgetModal'
 import { CATEGORIES } from '../constants/categories'
 import {
@@ -31,10 +31,12 @@ function toneOf(status) {
 
 /**
  * 예산 화면
- * - 지금 단계: 카드를 누르면 예산 설정 창 (저장은 다음 단계)
+ * - 지금 단계: 예산 설정 창에서 setBudget으로 저장하고 다시 불러오기
  */
 export default function BudgetPage() {
   const month = currentMonth()
+  // 저장한 뒤 값을 바꿔서 예산 현황을 다시 불러온다 (getBudgetStatus는 구독이 아님)
+  const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState({ month: null, budgets: [] })
   // null: 창 닫힘 / { category, status }: 그 카테고리 예산 설정 중
   const [editing, setEditing] = useState(null)
@@ -48,12 +50,14 @@ export default function BudgetPage() {
     return () => {
       ignore = true
     }
-  }, [month])
+  }, [month, reloadKey])
   const rows = mergeWithCategories(result.budgets)
 
-  // 저장 연결은 다음 단계에서. 지금은 창만 닫는다.
-  async function handleSave() {
+  // 저장이 실패하면 에러가 그대로 창(BudgetModal)으로 전달되어 표시된다.
+  async function handleSave(limit) {
+    await setBudget({ month, category: editing.category.value, limit })
     setEditing(null)
+    setReloadKey((key) => key + 1)
   }
 
   return (
