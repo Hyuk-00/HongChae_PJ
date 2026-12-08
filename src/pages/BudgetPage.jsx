@@ -16,9 +16,21 @@ function mergeWithCategories(budgets) {
   }))
 }
 
+const WARNING_RATE = 80 // 이 % 이상이면 주황색
+
+// 사용률에 따른 표시: 초과 → 빨강 "초과", 80% 이상 → 주황 "주의"
+function toneOf(status) {
+  if (!status) return { className: '', label: null }
+  if (status.over) return { className: 'is-over', label: '초과' }
+  if (status.rate >= WARNING_RATE) {
+    return { className: 'is-warning', label: '주의' }
+  }
+  return { className: '', label: null }
+}
+
 /**
  * 예산 화면
- * - 지금 단계: 카테고리별 예산 카드와 사용률 막대
+ * - 지금 단계: 80% 이상 주황 / 초과 빨강 표시
  */
 export default function BudgetPage() {
   const month = currentMonth()
@@ -53,17 +65,19 @@ export default function BudgetPage() {
 
         <section className="bp-grid">
           {rows.map(({ category, status }) => {
+            const tone = toneOf(status)
             return (
               <button
                 key={category.value}
                 type="button"
-                className={'card bp-card'}
+                className={`card bp-card ${tone.className}`}
               >
                 <div className="bp-card-head">
                   <span className="bp-card-name">
                     <span aria-hidden="true">{category.icon}</span>{' '}
                     {category.label}
                   </span>
+                  {tone.label && <span className="bp-badge">{tone.label}</span>}
                 </div>
                 {status ? (
                   <>
