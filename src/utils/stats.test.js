@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest'
+import { categoryShares, daysInMonth, fillDays } from './stats.js'
+
+describe('daysInMonth', () => {
+  it('달마다 마지막 날짜를 돌려준다 (윤년 포함)', () => {
+    expect(daysInMonth('2026-11')).toBe(30)
+    expect(daysInMonth('2026-12')).toBe(31)
+    expect(daysInMonth('2026-02')).toBe(28)
+    expect(daysInMonth('2028-02')).toBe(29)
+  })
+})
+
+describe('fillDays', () => {
+  it('지출 없는 날도 0원으로 채워 1일부터 말일까지 만든다', () => {
+    const days = fillDays('2026-11', [
+      { key: '2026-11-03', income: 0, expense: 5000 },
+      { key: '2026-11-30', income: 0, expense: 1200 },
+    ])
+    expect(days).toHaveLength(30)
+    expect(days[0]).toEqual({ date: '2026-11-01', day: 1, expense: 0 })
+    expect(days[2]).toEqual({ date: '2026-11-03', day: 3, expense: 5000 })
+    expect(days[29].expense).toBe(1200)
+  })
+
+  it('지출이 하나도 없으면 전부 0원이다', () => {
+    const days = fillDays('2026-12', [])
+    expect(days).toHaveLength(31)
+    expect(days.every((d) => d.expense === 0)).toBe(true)
+  })
+})
+
+describe('categoryShares', () => {
+  const items = [
+    { key: 'food', income: 0, expense: 30000 },
+    { key: 'transport', income: 0, expense: 10000 },
+    { key: 'shopping', income: 0, expense: 60000 },
+    { key: 'salary', income: 500000, expense: 0 }, // 수입만 있는 항목은 제외
+  ]
+
+  it('지출 많은 순으로 정렬하고 수입만 있는 항목은 뺀다', () => {
+    const shares = categoryShares(items)
+    expect(shares.map((s) => s.value)).toEqual(['shopping', 'food', 'transport'])
+  })
+
+  it('이름·색·비율이 붙고 비율 합이 약 100%다', () => {
+    const shares = categoryShares(items)
+    expect(shares[0]).toMatchObject({ label: '쇼핑', rate: 60, expense: 60000 })
+    expect(shares[0].color).toMatch(/^#/)
+    const sum = shares.reduce((total, s) => total + s.rate, 0)
+    expect(sum).toBeGreaterThan(99.5)
+    expect(sum).toBeLessThan(100.5)
+  })
+
+  it('같은 카테고리는 순위가 바뀌어도 같은 색이다', () => {
+    const a = categoryShares([{ key: 'food', income: 0, expense: 100 }, { key: 'etc', income: 0, expense: 1 }])
+    const b = categoryShares([{ key: 'food', income: 0, expense: 1 }, { key: 'etc', income: 0, expense: 100 }])
+    const colorOf = (shares, value) => shares.find((s) => s.value === value).color
+    expect(colorOf(a, 'food')).toBe(colorOf(b, 'food'))
+  })
+
+  it('지출이 없으면 빈 목록이다', () => {
+    expect(categoryShares([])).toEqual([])
+    expect(categoryShares([{ key: 'salary', income: 1000, expense: 0 }])).toEqual([])
+  })
+})
