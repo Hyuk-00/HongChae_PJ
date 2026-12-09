@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatWon, monthRange } from './format'
+import { formatDateLabel, formatWon, monthRange, shiftMonth } from './format'
 
 describe('formatWon', () => {
   it('천 단위 쉼표와 "원"을 붙인다', () => {
@@ -30,5 +30,29 @@ describe('monthRange', () => {
 
   it('윤년 2월은 29일까지', () => {
     expect(monthRange('2028-02')).toEqual({ from: '2028-02-01', to: '2028-02-29' })
+  })
+})
+
+describe('shiftMonth', () => {
+  it('지난달로 가면서 연도가 바뀐다', () => {
+    expect(shiftMonth('2026-01', -1)).toBe('2025-12')
+  })
+
+  it('다음 달로 가면서 연도가 바뀐다', () => {
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01')
+  })
+
+  it('같은 해 안에서 이동한다', () => {
+    expect(shiftMonth('2026-06', 2)).toBe('2026-08')
+  })
+})
+
+describe('formatDateLabel', () => {
+  it('"월 일 (요일)" 모양으로 바꾼다', () => {
+    expect(formatDateLabel('2026-12-09')).toBe('12월 9일 (수)')
+  })
+
+  it('일요일도 맞게 표시한다', () => {
+    expect(formatDateLabel('2026-12-06')).toBe('12월 6일 (일)')
   })
 })
