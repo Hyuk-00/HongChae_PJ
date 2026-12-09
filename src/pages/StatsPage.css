@@ -137,6 +137,109 @@
   white-space: nowrap;
 }
 
+/* ===== 달력으로 보는 일별 지출 (두 카드 아래, 가로 전체) ===== */
+.st-calendar-card {
+  grid-column: 1 / -1;
+}
+
+.st-calendar {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.st-cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.st-cal-head span {
+  padding: 4px 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.st-cal-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 76px;
+  padding: 6px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: #f6f9f8;
+}
+.st-cal-cell.has-money {
+  background: #eef7f3;
+}
+.st-cal-cell.is-empty {
+  background: transparent;
+}
+.st-cal-cell.is-today {
+  border-color: var(--color-primary);
+}
+
+.st-cal-day {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.st-cal-day.is-sun,
+.st-cal-head .is-sun {
+  color: var(--color-danger);
+}
+.st-cal-day.is-sat,
+.st-cal-head .is-sat {
+  color: #3b82b6;
+}
+
+.st-cal-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-height: 30px;
+  gap: 1px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.st-cal-money span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-cal-income {
+  color: var(--color-primary-dark);
+}
+.st-cal-expense {
+  color: var(--color-danger);
+}
+
+.st-cal-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  padding: 0 4px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.st-cal-summary strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+.st-cal-summary .is-income strong {
+  color: var(--color-primary-dark);
+}
+.st-cal-summary .is-expense strong {
+  color: var(--color-danger);
+}
+
 /* ===== 화면이 좁을 때 (휴대폰): 카드를 위아래로, 여백은 홈 화면과 같게 ===== */
 @media (max-width: 900px) {
   .st-grid {
@@ -147,5 +250,20 @@
 @media (max-width: 760px) {
   .st-card {
     padding: 16px 12px 12px;
+  }
+
+  .st-calendar,
+  .st-cal-row {
+    gap: 3px;
+  }
+
+  .st-cal-cell {
+    min-height: 62px;
+    padding: 4px 4px;
+    border-radius: 8px;
+  }
+
+  .st-cal-money {
+    font-size: 10.5px;
   }
 }
