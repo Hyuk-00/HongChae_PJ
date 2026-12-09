@@ -1,5 +1,5 @@
 // 예산 서비스 — Firestore의 budgets 컬렉션에 저장한다. (계약서 2절 '집계·예산')
-import { collection, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from 'firebase/firestore';
 import { db } from '../firebase/config.js';
 import { fromFirestoreError } from './errors.js';
 import { fetchTransactions } from './transactionService.js';
@@ -8,9 +8,14 @@ import { assertMonth, validateBudget } from './validators.js';
 
 const COLLECTION = 'budgets';
 
+// 한도 0원은 "예산 없음"이라서 저장하지 않고 예산을 지운다. (이때는 null을 돌려준다)
 export async function setBudget({ month, category, limit }) {
   const uid = requireUid();
   validateBudget({ month, category, limit });
+  if (limit === 0) {
+    await deleteBudget({ month, category });
+    return null;
+  }
 
   // 문서 ID를 정해 두면 같은 달·같은 카테고리는 한도만 덮어써진다.
   const id = `${uid}_${month}_${category}`;
@@ -21,6 +26,24 @@ export async function setBudget({ month, category, limit }) {
     throw fromFirestoreError(error);
   }
   return { id, ...budget };
+}
+
+// 예산 삭제. 원래 예산이 없어도 에러 없이 끝난다.
+export async function deleteBudget({ month, category }) {
+  const uid = requireUid();
+  validateBudget({ month, category, limit: 0 });
+
+  const id = `${uid}_${month}_${category}`;
+  try {
+    // 없는 문서를 바로 지우면 Firestore 규칙(resource.data.ownerId)이 거부하므로, 있는지 먼저 확인한다.
+    const snapshot = await getDocs(
+      query(collection(db, COLLECTION), where('ownerId', '==', uid), where('month', '==', month)),
+    );
+    if (!snapshot.docs.some((d) => d.id === id)) return;
+    await deleteDoc(doc(db, COLLECTION, id));
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
 }
 
 export async function getBudgetStatus(month) {
