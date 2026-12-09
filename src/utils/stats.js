@@ -21,6 +21,24 @@ export function fillDays(month, items = []) {
   })
 }
 
+// "2026" → { from: "2026-01-01", to: "2026-12-31" } (올해 전체 기간)
+export function yearRange(year) {
+  return { from: `${year}-01-01`, to: `${year}-12-31` }
+}
+
+// getSummary({ groupBy: 'month' }).items 는 거래가 있는 달만 들어 있다.
+// 1월~12월 12칸을 만들고, 거래 없는 달은 0원으로 채운다.
+// → [{ key: '2026-01', month: 1, income: 0, expense: 0 }, ...]
+export function fillMonths(year, items = []) {
+  const byKey = new Map(items.map((item) => [item.key, item]))
+  return Array.from({ length: 12 }, (_, index) => {
+    const month = index + 1
+    const key = `${year}-${String(month).padStart(2, '0')}`
+    const found = byKey.get(key)
+    return { key, month, income: found?.income ?? 0, expense: found?.expense ?? 0 }
+  })
+}
+
 // getSummary({ groupBy: 'category' }).items 에서 지출이 있는 카테고리만 골라
 // 많이 쓴 순으로 정렬하고, 이름·아이콘·색·비율(%, 소수점 첫째 자리)을 붙인다.
 // → [{ value, label, icon, color, expense, rate }]
