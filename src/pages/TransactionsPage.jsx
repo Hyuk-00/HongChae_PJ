@@ -40,6 +40,7 @@ export default function TransactionsPage() {
   const [month, setMonth] = useState(currentMonth())
   const [typeFilter, setTypeFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('')
+  const [query, setQuery] = useState('')
   // null: 창 닫힘 / { mode: 'add' } / { mode: 'edit', transaction }
   const [modal, setModal] = useState(null)
 
@@ -66,8 +67,12 @@ export default function TransactionsPage() {
   // 탭·필터로 걸러진 목록 (위쪽 합계 카드는 걸러지지 않은 전체 기준)
   const visible = useMemo(
     () =>
-      filterTransactions(list, { type: typeFilter, category: categoryFilter }),
-    [list, typeFilter, categoryFilter],
+      filterTransactions(list, {
+        type: typeFilter,
+        category: categoryFilter,
+        query,
+      }),
+    [list, typeFilter, categoryFilter, query],
   )
 
   // 날짜별로 묶기 (최신 날짜가 위로)
@@ -190,6 +195,15 @@ export default function TransactionsPage() {
             </option>
           ))}
         </select>
+
+        <input
+          className="filter-search"
+          type="search"
+          placeholder="메모 검색"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="메모 검색"
+        />
       </div>
 
       <section className="card tx-card">
