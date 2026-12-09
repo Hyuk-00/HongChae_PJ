@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './AuthPage.css'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // 로그인 / 회원가입 화면에 들어갈 글자들
 const MODES = {
@@ -59,6 +60,7 @@ export default function AuthPage({ onLogin, onSignUp }) {
 
   const text = MODES[mode]
   const isSignup = mode === 'signup'
+  usePageTitle(isSignup ? '회원가입' : '로그인')
   const passwordMismatch =
     isSignup && passwordConfirm !== '' && password !== passwordConfirm
 

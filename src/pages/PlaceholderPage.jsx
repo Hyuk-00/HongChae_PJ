@@ -1,5 +1,7 @@
 // 아직 만들지 않은 화면 자리 (홈, 통계, 예산)
+import { usePageTitle } from '../hooks/usePageTitle'
 export default function PlaceholderPage({ title, description }) {
+  usePageTitle(title)
   return (
     <div className="page">
       <header className="page-header">

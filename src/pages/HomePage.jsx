@@ -7,6 +7,7 @@ import RecentTransactions from '../components/home/RecentTransactions'
 import BudgetOverview from '../components/home/BudgetOverview'
 import TransactionModal from '../components/TransactionModal'
 import { withErrorLog } from '../utils/withErrorLog'
+import { usePageTitle } from '../hooks/usePageTitle'
 import {
   currentMonth,
   formatMonthLabel,
@@ -26,6 +27,7 @@ const addTx = withErrorLog(addTransaction, 'addTransaction')
  * - 최근 거래는 subscribeTransactions 구독이라 자동으로 갱신된다.
  */
 export default function HomePage() {
+  usePageTitle('홈')
   const month = currentMonth()
   const [summary, setSummary] = useState({ data: null, error: '' })
   const [budgets, setBudgets] = useState({ loaded: false, data: [], error: '' })

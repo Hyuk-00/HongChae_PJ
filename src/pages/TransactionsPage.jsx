@@ -10,6 +10,7 @@ import AsyncContent from '../components/AsyncContent'
 import { CATEGORIES, getCategory } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
 import { filterTransactions } from '../utils/filterTransactions'
+import { usePageTitle } from '../hooks/usePageTitle'
 import {
   currentMonth,
   formatDateLabel,
@@ -37,6 +38,7 @@ const TYPE_TABS = [
  * - 거래를 누르면 수정 창, + 버튼을 누르면 추가 창이 열린다.
  */
 export default function TransactionsPage() {
+  usePageTitle('거래 내역')
   const [month, setMonth] = useState(currentMonth())
   const [typeFilter, setTypeFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('')

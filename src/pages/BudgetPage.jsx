@@ -3,6 +3,7 @@ import { getBudgetStatus, setBudget } from '../services/budgetService'
 import BudgetModal from '../components/BudgetModal'
 import { CATEGORIES } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
+import { usePageTitle } from '../hooks/usePageTitle'
 import {
   currentMonth,
   formatMonthLabel,
@@ -40,6 +41,7 @@ function toneOf(status) {
  * - 카테고리별 예산 현황, 설정, 월 이동, 불러오는 중 / 빈 상태 / 에러
  */
 export default function BudgetPage() {
+  usePageTitle('예산')
   const [month, setMonth] = useState(currentMonth())
   // 저장한 뒤 값을 바꿔서 예산 현황을 다시 불러온다 (getBudgetStatus는 구독이 아님)
   const [reloadKey, setReloadKey] = useState(0)

@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
+import { usePageTitle } from '../hooks/usePageTitle'
 import './NotFoundPage.css'
 
 /** 없는 주소로 들어왔을 때 보여주는 화면 */
 export default function NotFoundPage() {
+  usePageTitle('페이지를 찾을 수 없음')
   return (
     <div className="page">
       <section className="card not-found">
