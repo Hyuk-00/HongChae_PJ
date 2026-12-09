@@ -8,6 +8,7 @@ import BudgetOverview from '../components/home/BudgetOverview'
 import TransactionModal from '../components/TransactionModal'
 import { withErrorLog } from '../utils/withErrorLog'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useToast } from '../hooks/useToast'
 import {
   currentMonth,
   formatMonthLabel,
@@ -28,6 +29,7 @@ const addTx = withErrorLog(addTransaction, 'addTransaction')
  */
 export default function HomePage() {
   usePageTitle('홈')
+  const { showToast } = useToast()
   const month = currentMonth()
   const [summary, setSummary] = useState({ data: null, error: '' })
   const [budgets, setBudgets] = useState({ loaded: false, data: [], error: '' })
@@ -83,6 +85,7 @@ export default function HomePage() {
   // getSummary·getBudgetStatus는 구독이 아니라서, 저장 뒤 직접 다시 불러온다.
   async function handleSave(data) {
     await addTx(data)
+    showToast('거래를 추가했어요')
     setModalOpen(false)
     setReloadKey((key) => key + 1)
   }

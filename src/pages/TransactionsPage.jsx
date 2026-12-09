@@ -11,6 +11,7 @@ import { CATEGORIES, getCategory } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
 import { filterTransactions } from '../utils/filterTransactions'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useToast } from '../hooks/useToast'
 import {
   currentMonth,
   formatDateLabel,
@@ -53,6 +54,7 @@ const TYPE_TABS = [
  */
 export default function TransactionsPage() {
   usePageTitle('거래 내역')
+  const { showToast } = useToast()
   const [month, setMonth] = useState(currentMonth())
   const [typeFilter, setTypeFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -106,14 +108,17 @@ export default function TransactionsPage() {
   async function handleSave(data) {
     if (modal.mode === 'add') {
       await addTx(data)
+      showToast('거래를 추가했어요')
     } else {
       await updateTx(modal.transaction.id, data)
+      showToast('거래를 수정했어요')
     }
     setModal(null)
   }
 
   async function handleDelete() {
     await deleteTx(modal.transaction.id)
+    showToast('거래를 삭제했어요')
     setModal(null)
   }
 

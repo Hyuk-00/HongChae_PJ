@@ -7,12 +7,15 @@ import BudgetPage from './pages/BudgetPage'
 import StatsPage from './pages/StatsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import AuthProvider from './contexts/AuthProvider'
+import ToastProvider from './contexts/ToastProvider'
 import { useAuth } from './hooks/useAuth'
 
 export default function App() {
   return (
     <AuthProvider>
-      <AppRoutes />
+      <ToastProvider>
+        <AppRoutes />
+      </ToastProvider>
     </AuthProvider>
   )
 }
