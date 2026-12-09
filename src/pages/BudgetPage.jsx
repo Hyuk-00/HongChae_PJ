@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react'
-import {
-  deleteBudget,
-  getBudgetStatus,
-  setBudget,
-} from '../services/budgetService'
+import { getBudgetStatus, setBudget } from '../services/budgetService'
 import BudgetModal from '../components/BudgetModal'
 import { CATEGORIES } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
@@ -19,7 +15,6 @@ import './BudgetPage.css'
 // 실패하면 콘솔에 기록이 남도록 감싼 서비스 함수 (Decorator)
 const loadBudgetStatus = withErrorLog(getBudgetStatus, 'getBudgetStatus')
 const saveBudget = withErrorLog(setBudget, 'setBudget')
-const removeBudget = withErrorLog(deleteBudget, 'deleteBudget')
 
 // 지출 카테고리 전체에 예산 현황을 붙인다. 예산이 없는 카테고리는 status: null
 function mergeWithCategories(budgets) {
@@ -82,13 +77,6 @@ export default function BudgetPage() {
   // 저장이 실패하면 에러가 그대로 창(BudgetModal)으로 전달되어 표시된다.
   async function handleSave(limit) {
     await saveBudget({ month, category: editing.category.value, limit })
-    setEditing(null)
-    setReloadKey((key) => key + 1)
-  }
-
-  // 삭제가 실패하면 에러가 확인 창(ConfirmDialog)에 표시된다.
-  async function handleDelete() {
-    await removeBudget({ month, category: editing.category.value })
     setEditing(null)
     setReloadKey((key) => key + 1)
   }
@@ -182,7 +170,6 @@ export default function BudgetPage() {
           month={month}
           initialLimit={editing.status?.limit}
           onSave={handleSave}
-          onDelete={editing.status ? handleDelete : undefined}
           onClose={() => setEditing(null)}
         />
       )}
