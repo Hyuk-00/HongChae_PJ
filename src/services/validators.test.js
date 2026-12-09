@@ -57,9 +57,14 @@ describe('예산 검증', () => {
     expect(checkBudget({ category: 'salary' })).toBe('INVALID_CATEGORY');
   });
 
-  it('월 형식이 틀리면 INVALID_DATE, 한도가 1 미만이면 INVALID_AMOUNT', () => {
+  it('월 형식이 틀리면 INVALID_DATE, 한도가 음수·소수면 INVALID_AMOUNT', () => {
     expect(checkBudget({ month: '2026-13' })).toBe('INVALID_DATE');
-    expect(checkBudget({ limit: 0 })).toBe('INVALID_AMOUNT');
+    expect(checkBudget({ limit: -1 })).toBe('INVALID_AMOUNT');
+    expect(checkBudget({ limit: 1.5 })).toBe('INVALID_AMOUNT');
+  });
+
+  it('한도 0원은 통과한다 (예산 삭제로 처리)', () => {
+    expect(checkBudget({ limit: 0 })).toBe('NO_ERROR');
   });
 });
 
