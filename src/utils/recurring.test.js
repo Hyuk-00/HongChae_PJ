@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, dateInMonth, dueDates, firstMonth } from './recurring.js'
+import { addMonths, dateInMonth, dueDates, firstMonth, laterMonth } from './recurring.js'
 
 describe('addMonths', () => {
   it('해가 바뀌어도 맞게 더한다', () => {
     expect(addMonths('2026-12', 1)).toBe('2027-01')
     expect(addMonths('2026-01', -1)).toBe('2025-12')
     expect(addMonths('2026-05', 0)).toBe('2026-05')
+  })
+})
+
+describe('laterMonth', () => {
+  it('더 나중 달을 고른다', () => {
+    expect(laterMonth('2026-12', '2027-01')).toBe('2027-01')
+    expect(laterMonth('2027-03', '2026-12')).toBe('2027-03')
+    expect(laterMonth('2026-12', '2026-12')).toBe('2026-12')
   })
 })
 

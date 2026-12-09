@@ -16,6 +16,11 @@ export function dateInMonth(month, day) {
   return `${month}-${pad(Math.min(day, lastDay))}`
 }
 
+// 두 달 중 더 나중 달 ("2026-12", "2027-01" → "2027-01")
+export function laterMonth(a, b) {
+  return a >= b ? a : b
+}
+
 // 고정 지출을 새로 등록했을 때 첫 거래가 들어갈 달.
 // 이번 달의 해당 날짜가 아직 오지 않았거나 오늘이면 이번 달, 이미 지났으면 다음 달부터 시작한다.
 // (이미 직접 적어 둔 이번 달 거래와 겹쳐서 두 번 들어가지 않게)
