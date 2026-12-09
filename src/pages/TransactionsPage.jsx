@@ -149,6 +149,15 @@ export default function TransactionsPage() {
         >
           ›
         </button>
+        {!isCurrentMonth && (
+          <button
+            type="button"
+            className="month-today"
+            onClick={() => setMonth(currentMonth())}
+          >
+            이번 달로
+          </button>
+        )}
       </div>
 
       <section className="summary-cards">
