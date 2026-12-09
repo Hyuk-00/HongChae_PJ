@@ -1,0 +1,39 @@
+/* ===== 확인 창 (거래 창 모양을 같이 쓰고, 작게) ===== */
+.confirm-backdrop {
+  z-index: 110; /* 거래 창(100) 위에 뜨도록 */
+}
+
+.confirm-dialog {
+  max-width: 380px;
+}
+.confirm-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.confirm-message {
+  margin: 0 0 18px;
+  color: #4b5b6b;
+  line-height: 1.6;
+}
+
+.confirm-dialog .btn-delete {
+  flex: 1;
+}
+
+.btn-cancel {
+  flex: 1;
+  height: 50px;
+  border: 1.5px solid #e1e8ec;
+  border-radius: 14px;
+  background: #fff;
+  color: #4b5b6b;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-cancel:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}

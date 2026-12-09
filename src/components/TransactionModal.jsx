@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CATEGORIES } from '../constants/categories'
 import { today } from '../utils/format'
+import ConfirmDialog from './ConfirmDialog'
 import './TransactionModal.css'
 
 const MEMO_MAX = 30
@@ -10,6 +11,7 @@ const MEMO_MAX = 30
  * - mode: 'add' 또는 'edit'
  * - initial: 수정할 거래 (edit일 때만)
  * - onSave(data), onDelete(): 실패하면 계약서 에러를 던진다 → message를 창 안에 표시
+ * - 삭제는 확인 창(ConfirmDialog)에 '삭제 명령(command)'을 맡겨서 실행한다.
  * - 금액 범위, 미래 날짜 같은 '규칙 검사'는 서비스(B)가 하고, 화면은 결과만 보여준다.
  */
 export default function TransactionModal({
@@ -28,17 +30,18 @@ export default function TransactionModal({
   const [memo, setMemo] = useState(initial?.memo ?? '')
 
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false) // false / 'save' / 'delete'
-  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [busy, setBusy] = useState(false) // false / 'save'
+  // 삭제 확인 창이 떠 있는지
+  const [confirming, setConfirming] = useState(false)
 
-  // Esc 키로 닫기 (저장 중에는 닫지 않음)
+  // Esc 키로 닫기 (저장 중이거나 확인 창이 떠 있으면 닫지 않음)
   useEffect(() => {
     function handleKeyDown(event) {
-      if (event.key === 'Escape' && !busy) onClose()
+      if (event.key === 'Escape' && !busy && !confirming) onClose()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [busy, onClose])
+  }, [busy, confirming, onClose])
 
   // 수입 ↔ 지출을 바꾸면 카테고리 목록이 달라지므로 선택을 지운다.
   function changeType(nextType) {
@@ -77,21 +80,12 @@ export default function TransactionModal({
     }
   }
 
-  async function handleDelete() {
-    // 첫 번째 클릭: "정말 삭제할까요?"로 바뀜 / 두 번째 클릭: 실제 삭제
-    if (!confirmDelete) {
-      setConfirmDelete(true)
-      return
-    }
-    setError('')
-    setBusy('delete')
-    try {
-      await onDelete()
-    } catch (err) {
-      setError(err?.message ?? '삭제하지 못했어요. 잠시 후 다시 시도해 주세요.')
-      setBusy(false)
-      setConfirmDelete(false)
-    }
+  // 확인 창에 맡길 '삭제 명령'. 확인 창은 execute()만 부른다. (Command 패턴)
+  const deleteCommand = {
+    title: '거래 삭제',
+    message: '이 거래를 삭제할까요? 삭제하면 되돌릴 수 없어요.',
+    confirmLabel: '삭제',
+    execute: onDelete, // 실패하면 확인 창이 에러 메시지를 보여준다
   }
 
   return (
@@ -99,7 +93,9 @@ export default function TransactionModal({
       className="modal-backdrop"
       onMouseDown={(event) => {
         // 창 바깥(어두운 배경)을 누르면 닫기
-        if (event.target === event.currentTarget && !busy) onClose()
+        if (event.target === event.currentTarget && !busy && !confirming) {
+          onClose()
+        }
       }}
     >
       <div
@@ -224,15 +220,11 @@ export default function TransactionModal({
             {isEdit && (
               <button
                 type="button"
-                className={`btn-delete${confirmDelete ? ' is-confirm' : ''}`}
-                onClick={handleDelete}
+                className="btn-delete"
+                onClick={() => setConfirming(true)}
                 disabled={Boolean(busy)}
               >
-                {busy === 'delete'
-                  ? '삭제 중...'
-                  : confirmDelete
-                    ? '정말 삭제할까요?'
-                    : '삭제'}
+                삭제
               </button>
             )}
             <button type="submit" className="btn-save" disabled={!canSave}>
@@ -241,6 +233,13 @@ export default function TransactionModal({
           </div>
         </form>
       </div>
+
+      {confirming && (
+        <ConfirmDialog
+          command={deleteCommand}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </div>
   )
 }
