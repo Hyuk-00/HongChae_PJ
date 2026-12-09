@@ -77,6 +77,7 @@
   color: var(--color-danger);
 }
 
+.rc-edit,
 .rc-delete {
   flex-shrink: 0;
   height: 34px;
@@ -88,6 +89,10 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
+}
+.rc-edit:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 .rc-delete:hover {
   border-color: #f3c4c6;

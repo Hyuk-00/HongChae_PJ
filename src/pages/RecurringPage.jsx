@@ -4,6 +4,7 @@ import {
   applyRecurring,
   deleteRecurring,
   fetchRecurrings,
+  updateRecurring,
 } from '../services/recurringService'
 import RecurringModal from '../components/RecurringModal'
 import ConfirmDialog from '../components/ConfirmDialog'
@@ -17,6 +18,7 @@ import './RecurringPage.css'
 // 실패하면 콘솔에 기록이 남도록 감싼 서비스 함수 (Decorator)
 const loadRecurrings = withErrorLog(fetchRecurrings, 'fetchRecurrings')
 const saveRecurring = withErrorLog(addRecurring, 'addRecurring')
+const changeRecurring = withErrorLog(updateRecurring, 'updateRecurring')
 const removeRecurring = withErrorLog(deleteRecurring, 'deleteRecurring')
 const fillRecurring = withErrorLog(applyRecurring, 'applyRecurring')
 
@@ -30,6 +32,8 @@ export default function RecurringPage() {
   const [reloadKey, setReloadKey] = useState(0)
   const [result, setResult] = useState({ loaded: false, items: [], error: '' })
   const [adding, setAdding] = useState(false)
+  // 수정 중인 고정 지출 (null이면 수정 창 닫힘)
+  const [editing, setEditing] = useState(null)
   // 삭제 확인 창에 맡길 명령 (Command 패턴). null이면 닫힘
   const [deleteCommand, setDeleteCommand] = useState(null)
 
@@ -61,6 +65,14 @@ export default function RecurringPage() {
     await saveRecurring(data)
     await fillRecurring() // 오늘이 그 날짜라면 바로 거래에 넣는다
     setAdding(false)
+    reload()
+  }
+
+  // 수정은 앞으로 만들 거래부터 적용된다. (이미 들어간 거래는 그대로)
+  async function handleUpdate(data) {
+    await changeRecurring(editing.id, data)
+    await fillRecurring() // 날짜를 오늘로 바꿨다면 바로 거래에 넣는다
+    setEditing(null)
     reload()
   }
 
@@ -136,6 +148,14 @@ export default function RecurringPage() {
                   </span>
                   <button
                     type="button"
+                    className="rc-edit"
+                    onClick={() => setEditing(item)}
+                    aria-label={`${item.memo || category.label} 수정`}
+                  >
+                    수정
+                  </button>
+                  <button
+                    type="button"
                     className="rc-delete"
                     onClick={() => askDelete(item)}
                     aria-label={`${item.memo || category.label} 삭제`}
@@ -150,10 +170,18 @@ export default function RecurringPage() {
       </section>
 
       <p className="rc-note">
-        거래는 날짜가 지난 뒤 앱을 열 때 거래 내역에 들어가요. 등록한 날 이후 처음 오는 날짜부터 시작해요.
+        거래는 날짜가 지난 뒤 앱을 열 때 거래 내역에 들어가요. 등록한 날 이후 처음 오는 날짜부터 시작하고, 수정하면 앞으로 만들 거래부터 바뀌어요.
       </p>
 
       {adding && <RecurringModal onSave={handleSave} onClose={() => setAdding(false)} />}
+
+      {editing && (
+        <RecurringModal
+          initial={editing}
+          onSave={handleUpdate}
+          onClose={() => setEditing(null)}
+        />
+      )}
 
       {deleteCommand && (
         <ConfirmDialog command={deleteCommand} onCancel={() => setDeleteCommand(null)} />

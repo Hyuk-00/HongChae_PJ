@@ -6,17 +6,19 @@ import './RecurringModal.css'
 const MEMO_MAX = 30
 
 /**
- * 고정 지출 추가 창 (거래 창과 같은 모양)
+ * 고정 지출 추가 / 수정 창 (거래 창과 같은 모양)
  * - 매달 같은 날 자동으로 들어가는 거래를 등록한다. (월세, 구독료, 용돈 등)
+ * - initial이 있으면 수정 창이다. 수정한 값은 앞으로 만들 거래부터 적용된다.
  * - onSave({ type, amount, category, day, memo }): 실패하면 계약서 에러를 던진다 → message를 창 안에 표시
  * - 금액 범위, 날짜(1~31) 같은 '규칙 검사'는 서비스(B)가 하고, 화면은 결과만 보여준다.
  */
-export default function RecurringModal({ onSave, onClose }) {
-  const [type, setType] = useState('expense')
-  const [amount, setAmount] = useState('')
-  const [category, setCategory] = useState('')
-  const [day, setDay] = useState('')
-  const [memo, setMemo] = useState('')
+export default function RecurringModal({ initial, onSave, onClose }) {
+  const isEdit = Boolean(initial)
+  const [type, setType] = useState(initial?.type ?? 'expense')
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : '')
+  const [category, setCategory] = useState(initial?.category ?? '')
+  const [day, setDay] = useState(initial ? String(initial.day) : '')
+  const [memo, setMemo] = useState(initial?.memo ?? '')
 
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
@@ -85,7 +87,7 @@ export default function RecurringModal({ onSave, onClose }) {
         aria-labelledby="rc-modal-title"
       >
         <header className="modal-header">
-          <h2 id="rc-modal-title">고정 지출 추가</h2>
+          <h2 id="rc-modal-title">{isEdit ? '고정 지출 수정' : '고정 지출 추가'}</h2>
           <button
             type="button"
             className="modal-close"
@@ -203,7 +205,7 @@ export default function RecurringModal({ onSave, onClose }) {
 
           <div className="modal-actions">
             <button type="submit" className="btn-save" disabled={!canSave}>
-              {busy ? '저장 중...' : '저장'}
+              {busy ? '저장 중...' : isEdit ? '수정' : '저장'}
             </button>
           </div>
         </form>
