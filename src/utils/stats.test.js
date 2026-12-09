@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest'
-import { buildCalendar, categoryShares, daysInMonth, fillDays } from './stats.js'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { buildCalendar, categoryShares, daysInMonth, fillDays, fillMonths, yearRange } from './stats.js'
+import { currentMonth, formatMonthLabel, monthRange, shiftMonth } from './format.js'
 
 describe('daysInMonth', () => {
   it('달마다 마지막 날짜를 돌려준다 (윤년 포함)', () => {
@@ -86,5 +87,49 @@ describe('buildCalendar', () => {
     const cell = buildCalendar('2026-12', days).flat().find((c) => c && c.day === 8)
     expect(cell.income).toBe(30000)
     expect(cell.expense).toBe(48000)
+  })
+})
+
+describe('yearRange / fillMonths', () => {
+  it('올해 전체 기간은 1월 1일부터 12월 31일까지다', () => {
+    expect(yearRange('2026')).toEqual({ from: '2026-01-01', to: '2026-12-31' })
+  })
+
+  it('거래 없는 달도 0원으로 채워 12칸을 만든다', () => {
+    const months = fillMonths('2026', [
+      { key: '2026-03', income: 0, expense: 70000 },
+      { key: '2026-12', income: 500000, expense: 1200 },
+    ])
+    expect(months).toHaveLength(12)
+    expect(months[0]).toEqual({ key: '2026-01', month: 1, income: 0, expense: 0 })
+    expect(months[2]).toEqual({ key: '2026-03', month: 3, income: 0, expense: 70000 })
+    expect(months[11]).toEqual({ key: '2026-12', month: 12, income: 500000, expense: 1200 })
+  })
+})
+
+describe('해가 바뀔 때 (2026년 12월 → 2027년 1월)', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('2026년 12월 31일 밤에는 아직 "2026년 12월"이다', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 59))
+    expect(formatMonthLabel(currentMonth())).toBe('2026년 12월')
+  })
+
+  it('2027년 1월 1일 0시가 되면 "2027년 1월"로 바뀌고 지난달은 "2026년 12월"이다', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 0, 1))
+    const thisMonth = currentMonth()
+    expect(formatMonthLabel(thisMonth)).toBe('2027년 1월')
+    expect(formatMonthLabel(shiftMonth(thisMonth, -1))).toBe('2026년 12월')
+    expect(monthRange(thisMonth)).toEqual({ from: '2027-01-01', to: '2027-01-31' })
+  })
+
+  it('올해 버튼도 2027년이 되면 2027년 전체 기간을 본다', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2027, 0, 1, 0, 0, 1))
+    expect(yearRange(currentMonth().slice(0, 4))).toEqual({ from: '2027-01-01', to: '2027-12-31' })
   })
 })
