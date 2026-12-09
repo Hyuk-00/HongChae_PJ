@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './AuthPage.css'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useToast } from '../hooks/useToast'
 
 // 로그인 / 회원가입 화면에 들어갈 글자들
 const MODES = {
@@ -61,6 +62,7 @@ export default function AuthPage({ onLogin, onSignUp }) {
   const text = MODES[mode]
   const isSignup = mode === 'signup'
   usePageTitle(isSignup ? '회원가입' : '로그인')
+  const { showToast } = useToast()
   const passwordMismatch =
     isSignup && passwordConfirm !== '' && password !== passwordConfirm
 
@@ -87,6 +89,8 @@ export default function AuthPage({ onLogin, onSignUp }) {
     try {
       if (isSignup) {
         await onSignUp(email.trim(), password)
+        // 가입되면 바로 로그인 상태가 되어 화면이 바뀌므로, 앱 전체 알림으로 환영 인사를 남긴다
+        showToast('회원가입이 완료됐어요. 환영해요!')
       } else {
         await onLogin(email.trim(), password)
         saveRememberedEmail(email.trim(), remember)

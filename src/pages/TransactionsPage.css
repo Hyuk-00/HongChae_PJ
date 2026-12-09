@@ -286,3 +286,15 @@
   font-size: 14px;
   font-weight: 700;
 }
+
+/* 날짜 옆 그날 합계 */
+.tx-date {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-right: 24px;
+}
+.tx-date-total {
+  color: var(--color-muted);
+  font-weight: 600;
+}

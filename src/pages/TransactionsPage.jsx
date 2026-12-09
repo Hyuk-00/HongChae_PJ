@@ -11,6 +11,7 @@ import { CATEGORIES, getCategory } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
 import { filterTransactions } from '../utils/filterTransactions'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useToast } from '../hooks/useToast'
 import {
   currentMonth,
   formatDateLabel,
@@ -24,6 +25,20 @@ import './TransactionsPage.css'
 const addTx = withErrorLog(addTransaction, 'addTransaction')
 const updateTx = withErrorLog(updateTransaction, 'updateTransaction')
 const deleteTx = withErrorLog(deleteTransaction, 'deleteTransaction')
+
+// 날짜 옆에 보여줄 그날 합계: "-12,000원 · +50,000원"
+function formatDayTotal(items) {
+  let income = 0
+  let expense = 0
+  for (const t of items) {
+    if (t.type === 'income') income += t.amount
+    else expense += t.amount
+  }
+  const parts = []
+  if (expense > 0) parts.push(`-${formatWon(expense)}`)
+  if (income > 0) parts.push(`+${formatWon(income)}`)
+  return parts.join(' · ')
+}
 
 // 수입/지출 탭
 const TYPE_TABS = [
@@ -39,6 +54,7 @@ const TYPE_TABS = [
  */
 export default function TransactionsPage() {
   usePageTitle('거래 내역')
+  const { showToast } = useToast()
   const [month, setMonth] = useState(currentMonth())
   const [typeFilter, setTypeFilter] = useState('all')
   const [categoryFilter, setCategoryFilter] = useState('')
@@ -92,14 +108,17 @@ export default function TransactionsPage() {
   async function handleSave(data) {
     if (modal.mode === 'add') {
       await addTx(data)
+      showToast('거래를 추가했어요')
     } else {
       await updateTx(modal.transaction.id, data)
+      showToast('거래를 수정했어요')
     }
     setModal(null)
   }
 
   async function handleDelete() {
     await deleteTx(modal.transaction.id)
+    showToast('거래를 삭제했어요')
     setModal(null)
   }
 
@@ -244,7 +263,10 @@ export default function TransactionsPage() {
         >
           {groups.map(([date, items]) => (
             <div key={date} className="tx-group">
-              <h3 className="tx-date">{formatDateLabel(date)}</h3>
+              <h3 className="tx-date">
+                <span>{formatDateLabel(date)}</span>
+                <span className="tx-date-total">{formatDayTotal(items)}</span>
+              </h3>
               <ul className="tx-list">
                 {items.map((t) => {
                   const category = getCategory(t.category)

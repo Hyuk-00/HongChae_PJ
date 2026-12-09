@@ -4,6 +4,7 @@ import BudgetModal from '../components/BudgetModal'
 import { CATEGORIES } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
 import { usePageTitle } from '../hooks/usePageTitle'
+import { useToast } from '../hooks/useToast'
 import {
   currentMonth,
   formatMonthLabel,
@@ -42,6 +43,7 @@ function toneOf(status) {
  */
 export default function BudgetPage() {
   usePageTitle('예산')
+  const { showToast } = useToast()
   const [month, setMonth] = useState(currentMonth())
   // 저장한 뒤 값을 바꿔서 예산 현황을 다시 불러온다 (getBudgetStatus는 구독이 아님)
   const [reloadKey, setReloadKey] = useState(0)
@@ -77,6 +79,7 @@ export default function BudgetPage() {
   // 저장이 실패하면 에러가 그대로 창(BudgetModal)으로 전달되어 표시된다.
   async function handleSave(limit) {
     await saveBudget({ month, category: editing.category.value, limit })
+    showToast(`${editing.category.label} 예산을 저장했어요`)
     setEditing(null)
     setReloadKey((key) => key + 1)
   }
