@@ -25,6 +25,20 @@ const addTx = withErrorLog(addTransaction, 'addTransaction')
 const updateTx = withErrorLog(updateTransaction, 'updateTransaction')
 const deleteTx = withErrorLog(deleteTransaction, 'deleteTransaction')
 
+// 날짜 옆에 보여줄 그날 합계: "-12,000원 · +50,000원"
+function formatDayTotal(items) {
+  let income = 0
+  let expense = 0
+  for (const t of items) {
+    if (t.type === 'income') income += t.amount
+    else expense += t.amount
+  }
+  const parts = []
+  if (expense > 0) parts.push(`-${formatWon(expense)}`)
+  if (income > 0) parts.push(`+${formatWon(income)}`)
+  return parts.join(' · ')
+}
+
 // 수입/지출 탭
 const TYPE_TABS = [
   { value: 'all', label: '전체' },
@@ -244,7 +258,10 @@ export default function TransactionsPage() {
         >
           {groups.map(([date, items]) => (
             <div key={date} className="tx-group">
-              <h3 className="tx-date">{formatDateLabel(date)}</h3>
+              <h3 className="tx-date">
+                <span>{formatDateLabel(date)}</span>
+                <span className="tx-date-total">{formatDayTotal(items)}</span>
+              </h3>
               <ul className="tx-list">
                 {items.map((t) => {
                   const category = getCategory(t.category)
