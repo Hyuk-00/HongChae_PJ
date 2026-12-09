@@ -6,6 +6,7 @@ import {
 } from '../services/transactionService'
 import { useTransactions } from '../hooks/useTransactions'
 import TransactionModal from '../components/TransactionModal'
+import AsyncContent from '../components/AsyncContent'
 import { getCategory } from '../constants/categories'
 import {
   currentMonth,
@@ -126,28 +127,27 @@ export default function TransactionsPage() {
       </section>
 
       <section className="card tx-card">
-        {loading ? (
-          <p className="state-text">불러오는 중...</p>
-        ) : error ? (
-          <p className="state-text is-error" role="alert">
-            {error}
-          </p>
-        ) : groups.length === 0 ? (
-          <div className="empty">
-            <p className="empty-icon" aria-hidden="true">
-              🗒️
-            </p>
-            <p>{formatMonthLabel(month)}에는 아직 기록이 없어요.</p>
-            <button
-              type="button"
-              className="btn-primary-sm"
-              onClick={() => setModal({ mode: 'add' })}
-            >
-              첫 거래 추가하기
-            </button>
-          </div>
-        ) : (
-          groups.map(([date, items]) => (
+        <AsyncContent
+          loading={loading}
+          error={error}
+          isEmpty={groups.length === 0}
+          empty={
+            <div className="empty">
+              <p className="empty-icon" aria-hidden="true">
+                🗒️
+              </p>
+              <p>{formatMonthLabel(month)}에는 아직 기록이 없어요.</p>
+              <button
+                type="button"
+                className="btn-primary-sm"
+                onClick={() => setModal({ mode: 'add' })}
+              >
+                첫 거래 추가하기
+              </button>
+            </div>
+          }
+        >
+          {groups.map(([date, items]) => (
             <div key={date} className="tx-group">
               <h3 className="tx-date">{formatDateLabel(date)}</h3>
               <ul className="tx-list">
@@ -183,8 +183,8 @@ export default function TransactionsPage() {
                 })}
               </ul>
             </div>
-          ))
-        )}
+          ))}
+        </AsyncContent>
       </section>
 
       {modal && (

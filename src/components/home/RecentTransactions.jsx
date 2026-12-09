@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { useTransactions } from '../../hooks/useTransactions'
+import AsyncContent from '../AsyncContent'
 import { getCategory } from '../../constants/categories'
 import { formatDateLabel, formatWon } from '../../utils/format'
 
@@ -36,20 +37,20 @@ export default function RecentTransactions({ month, onAdd }) {
         </button>
       </header>
 
-      {loading ? (
-        <p className="home-state">불러오는 중...</p>
-      ) : error ? (
-        <p className="home-state is-error" role="alert">
-          {error}
-        </p>
-      ) : recent.length === 0 ? (
-        <div className="home-empty">
-          <p>이번 달 기록이 아직 없어요.</p>
-          <button type="button" className="btn-primary-sm" onClick={onAdd}>
-            거래 추가하기
-          </button>
-        </div>
-      ) : (
+      <AsyncContent
+        loading={loading}
+        error={error}
+        isEmpty={recent.length === 0}
+        stateClassName="home-state"
+        empty={
+          <div className="home-empty">
+            <p>이번 달 기록이 아직 없어요.</p>
+            <button type="button" className="btn-primary-sm" onClick={onAdd}>
+              거래 추가하기
+            </button>
+          </div>
+        }
+      >
         <ul className="recent-list">
           {recent.map((t) => {
             const category = getCategory(t.category)
@@ -80,7 +81,7 @@ export default function RecentTransactions({ month, onAdd }) {
             )
           })}
         </ul>
-      )}
+      </AsyncContent>
     </section>
   )
 }
