@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 import AppLayout from './layouts/AppLayout'
@@ -6,14 +5,20 @@ import TransactionsPage from './pages/TransactionsPage'
 import HomePage from './pages/HomePage'
 import BudgetPage from './pages/BudgetPage'
 import PlaceholderPage from './pages/PlaceholderPage'
-import { signIn, signUp, signOut, onAuthChange } from './services/authService'
+import AuthProvider from './contexts/AuthProvider'
+import { useAuth } from './hooks/useAuth'
 
 export default function App() {
-  // undefined: 아직 확인 중 / null: 로그인 안 함 / { uid, email }: 로그인함
-  const [user, setUser] = useState(undefined)
+  return (
+    <AuthProvider>
+      <AppRoutes />
+    </AuthProvider>
+  )
+}
 
-  // 로그인 상태 구독 (새로고침해도 로그인 유지). 화면이 사라지면 구독 해제.
-  useEffect(() => onAuthChange(setUser), [])
+// 로그인 상태에 따라 보여줄 화면을 고른다.
+function AppRoutes() {
+  const { user, signIn, signUp } = useAuth()
 
   if (user === undefined) {
     return <p style={{ padding: 40, color: '#8a97a6' }}>불러오는 중...</p>
@@ -28,7 +33,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route element={<AppLayout user={user} onSignOut={signOut} />}>
+        <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="transactions" element={<TransactionsPage />} />
           <Route

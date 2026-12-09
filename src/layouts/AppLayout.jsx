@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import './AppLayout.css'
 
 // 사이드바 메뉴
@@ -14,8 +15,10 @@ const NAV_ITEMS = [
  * 로그인한 뒤 모든 화면을 감싸는 기본 틀
  * - 왼쪽: 사이드바 (메뉴, 내 이메일, 로그아웃)
  * - 오른쪽: 지금 주소에 맞는 화면 (<Outlet />)
+ * - 로그인 정보는 props 대신 useAuth()로 꺼내 쓴다.
  */
-export default function AppLayout({ user, onSignOut }) {
+export default function AppLayout() {
+  const { user, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
 
@@ -23,7 +26,7 @@ export default function AppLayout({ user, onSignOut }) {
     setError('')
     setSigningOut(true)
     try {
-      await onSignOut()
+      await signOut()
     } catch (err) {
       setError(err?.message ?? '로그아웃하지 못했어요.')
       setSigningOut(false)
