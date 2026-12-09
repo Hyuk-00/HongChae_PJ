@@ -1,10 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AuthPage from './pages/AuthPage'
 import AppLayout from './layouts/AppLayout'
 import TransactionsPage from './pages/TransactionsPage'
 import HomePage from './pages/HomePage'
 import BudgetPage from './pages/BudgetPage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import NotFoundPage from './pages/NotFoundPage'
 import AuthProvider from './contexts/AuthProvider'
 import { useAuth } from './hooks/useAuth'
 
@@ -46,8 +47,8 @@ function AppRoutes() {
             }
           />
           <Route path="budget" element={<BudgetPage />} />
-          {/* 없는 주소로 들어오면 홈으로 */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          {/* 없는 주소로 들어오면 404 화면 */}
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </BrowserRouter>
