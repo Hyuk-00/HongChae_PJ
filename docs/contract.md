@@ -66,6 +66,22 @@
 | `deleteTransaction(id)` | 거래 id | 없음 |
 | `subscribeTransactions({ from, to }, callback)` | 기간 `"2026-11-01"`~`"2026-11-30"`, 목록이 바뀔 때 실행할 함수 | 구독 해제 함수 |
 
+### 고정 지출 — `services/recurringService.js`
+
+매달 같은 날 자동으로 들어가는 거래(월세, 구독료 등)를 한 번 등록해 두는 기능이다. 서버가 따로 없어서 **앱을 열 때** 빠진 거래를 채운다.
+
+| 함수 | 넣는 값 | 돌려받는 값 |
+|---|---|---|
+| `addRecurring({ type, amount, category, day, memo })` | 거래와 같은 값, 날짜 대신 `day`(매달 1~31일) | 저장된 고정 지출 `{ id, ownerId, ..., nextMonth }` |
+| `fetchRecurrings()` | 없음 | 내 고정 지출 목록 (`day` 이른 순) |
+| `deleteRecurring(id)` | 고정 지출 id | 없음 (이미 만들어진 거래는 남는다) |
+| `applyRecurring()` | 없음 | 새로 만든 거래 개수 |
+
+- 첫 거래는 등록한 날 이후 처음 오는 `day`부터 들어간다. (이번 달 날짜가 이미 지났으면 다음 달부터)
+- 그 달에 없는 날짜(31일 등)는 말일로 들어간다.
+- 거래 id는 `rec_고정지출id_달`로 정해서 같은 달에 두 번 만들어지지 않는다.
+- 새 에러 `INVALID_DAY`: 매달 날짜가 1~31 사이 정수가 아닐 때
+
 ### 집계·예산 — `services/summaryService.js`, `services/budgetService.js`
 
 | 함수 | 넣는 값 | 돌려받는 값 |
@@ -95,6 +111,7 @@
 | `INVALID_CATEGORY` | 목록에 없는 카테고리 | 카테고리를 선택해 주세요. |
 | `INVALID_TYPE` | 수입/지출이 아닌 값 | 수입 또는 지출을 선택해 주세요. |
 | `MEMO_TOO_LONG` | 메모 30자 초과 | 메모는 30자 이하로 입력해 주세요. |
+| `INVALID_DAY` | 고정 지출의 매달 날짜가 1~31 사이 정수가 아님 | 매달 몇 일인지 1일부터 31일 사이로 입력해 주세요. |
 | `NOT_LOGGED_IN` | 로그인 안 한 상태에서 요청 | 로그인이 필요해요. |
 | `PERMISSION_DENIED` | 다른 사람 데이터 접근 | 접근 권한이 없어요. |
 | `NOT_FOUND` | 없는 거래 id | 해당 기록을 찾을 수 없어요. |
