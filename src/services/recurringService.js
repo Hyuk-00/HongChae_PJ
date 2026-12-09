@@ -1,0 +1,111 @@
+// 고정 지출 서비스 — Firestore의 recurrings 컬렉션에 저장하고, 날짜가 되면 거래(transactions)를 만든다.
+// 서버가 따로 없어서 '앱을 열 때' applyRecurring()이 빠진 거래를 채운다.
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  query,
+  serverTimestamp,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
+import { db } from '../firebase/config.js';
+import { fromFirestoreError } from './errors.js';
+import { requireUid } from './session.js';
+import { todayString, validateRecurring, validateTransaction } from './validators.js';
+import { dueDates, firstMonth } from '../utils/recurring.js';
+
+const COLLECTION = 'recurrings';
+const TRANSACTIONS = 'transactions';
+
+// 고정 지출 등록. 첫 거래는 오늘 이후 처음 오는 N일부터 들어간다.
+export async function addRecurring(data) {
+  const uid = requireUid();
+  validateRecurring(data ?? {});
+  const { type, amount, category, day, memo = '' } = data;
+  const nextMonth = firstMonth(day, todayString());
+  try {
+    const ref = await addDoc(collection(db, COLLECTION), {
+      ownerId: uid,
+      type,
+      amount,
+      category,
+      day,
+      memo,
+      nextMonth,
+      createdAt: serverTimestamp(),
+    });
+    return { id: ref.id, ownerId: uid, type, amount, category, day, memo, nextMonth };
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
+}
+
+// 내 고정 지출 목록 (매달 날짜가 이른 순)
+export async function fetchRecurrings() {
+  const uid = requireUid();
+  try {
+    const snapshot = await getDocs(query(collection(db, COLLECTION), where('ownerId', '==', uid)));
+    return snapshot.docs
+      .map((d) => {
+        const { createdAt, ...data } = d.data({ serverTimestamps: 'estimate' });
+        return { id: d.id, ...data };
+      })
+      .sort((a, b) => a.day - b.day);
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
+}
+
+// 고정 지출 삭제. 이미 만들어진 거래는 그대로 남는다.
+export async function deleteRecurring(id) {
+  requireUid();
+  try {
+    await deleteDoc(doc(db, COLLECTION, id));
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
+}
+
+// 날짜가 된 고정 지출을 거래로 만든다. 만든 거래 개수를 돌려준다.
+// - 거래 id를 `rec_고정지출id_달`로 정해서, 같은 달은 두 번 만들어지지 않는다.
+// - 거래들과 '다음에 볼 달(nextMonth)' 갱신을 한 번에(batch) 저장해서 중간에 끊겨도 어긋나지 않는다.
+// - 만들어진 거래를 사용자가 지워도, nextMonth가 이미 넘어갔으니 다시 만들어지지 않는다.
+export async function applyRecurring(today = todayString()) {
+  const uid = requireUid();
+  const rules = await fetchRecurrings();
+  let created = 0;
+
+  for (const rule of rules) {
+    const { dates, nextMonth } = dueDates(rule.nextMonth, rule.day, today);
+    if (dates.length === 0) continue;
+
+    try {
+      const batch = writeBatch(db);
+      for (const { month, date } of dates) {
+        const transaction = {
+          type: rule.type,
+          amount: rule.amount,
+          category: rule.category,
+          date,
+          memo: rule.memo ?? '',
+        };
+        validateTransaction(transaction);
+        batch.set(doc(db, TRANSACTIONS, `rec_${rule.id}_${month}`), {
+          ownerId: uid,
+          ...transaction,
+          createdAt: serverTimestamp(),
+          recurringId: rule.id,
+        });
+      }
+      batch.update(doc(db, COLLECTION, rule.id), { nextMonth });
+      await batch.commit();
+      created += dates.length;
+    } catch (error) {
+      throw fromFirestoreError(error);
+    }
+  }
+  return created;
+}

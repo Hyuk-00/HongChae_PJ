@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fromFirestoreError } from './errors.js';
 import { requireUid, setCurrentUid } from './session.js';
-import { validateBudget, validateTransaction } from './validators.js';
+import { validateBudget, validateRecurring, validateTransaction } from './validators.js';
 
 // 실패할 것으로 예상되는 호출에서 에러 코드를 꺼낸다. (실패하지 않으면 'NO_ERROR')
 function codeOf(fn) {
@@ -65,6 +65,34 @@ describe('예산 검증', () => {
 
   it('한도 0원은 통과한다 (예산 삭제로 처리)', () => {
     expect(checkBudget({ limit: 0 })).toBe('NO_ERROR');
+  });
+});
+
+describe('고정 지출 검증', () => {
+  const validRecurring = { type: 'expense', amount: 450000, category: 'etc', day: 25, memo: '월세' };
+  const checkRecurring = (changes) => codeOf(() => validateRecurring({ ...validRecurring, ...changes }));
+
+  it('올바른 값은 통과한다 (메모는 없어도 된다)', () => {
+    expect(checkRecurring({})).toBe('NO_ERROR');
+    expect(checkRecurring({ memo: undefined })).toBe('NO_ERROR');
+  });
+
+  it('매달 날짜는 1~31 사이 정수여야 한다', () => {
+    expect(checkRecurring({ day: 1 })).toBe('NO_ERROR');
+    expect(checkRecurring({ day: 31 })).toBe('NO_ERROR');
+    expect(checkRecurring({ day: 0 })).toBe('INVALID_DAY');
+    expect(checkRecurring({ day: 32 })).toBe('INVALID_DAY');
+    expect(checkRecurring({ day: 15.5 })).toBe('INVALID_DAY');
+    expect(checkRecurring({ day: '25' })).toBe('INVALID_DAY');
+  });
+
+  it('금액·종류·카테고리·메모도 거래와 같은 규칙으로 검사한다', () => {
+    expect(checkRecurring({ amount: 0 })).toBe('INVALID_AMOUNT');
+    expect(checkRecurring({ amount: 10000001 })).toBe('INVALID_AMOUNT');
+    expect(checkRecurring({ type: 'gift' })).toBe('INVALID_TYPE');
+    expect(checkRecurring({ category: 'salary' })).toBe('INVALID_CATEGORY'); // 지출에 수입 카테고리
+    expect(checkRecurring({ type: 'income', category: 'salary' })).toBe('NO_ERROR');
+    expect(checkRecurring({ memo: 'a'.repeat(31) })).toBe('MEMO_TOO_LONG');
   });
 });
 
