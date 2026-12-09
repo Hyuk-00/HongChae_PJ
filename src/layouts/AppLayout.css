@@ -208,3 +208,41 @@
     padding: 24px 16px;
   }
 }
+
+/* ===== 메뉴 트리 (묶음 + 메뉴, Composite) ===== */
+.nav-tree,
+.nav-group-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.nav-tree {
+  gap: 18px;
+}
+
+.nav-group-title {
+  display: block;
+  padding: 0 12px 6px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* 화면이 좁을 때: 묶음 제목은 숨기고 메뉴를 한 줄로 */
+@media (max-width: 760px) {
+  .nav-tree,
+  .nav-group-list {
+    flex-direction: row;
+    gap: 4px;
+  }
+  .nav-group {
+    display: contents;
+  }
+  .nav-group-title {
+    display: none;
+  }
+}

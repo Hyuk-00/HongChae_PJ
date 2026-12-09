@@ -1,15 +1,9 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import NavTree from '../components/NavTree'
+import { NAV_TREE } from '../constants/navigation'
 import './AppLayout.css'
-
-// 사이드바 메뉴
-const NAV_ITEMS = [
-  { to: '/', label: '홈', icon: '🏠', end: true },
-  { to: '/transactions', label: '거래 내역', icon: '🧾' },
-  { to: '/stats', label: '통계', icon: '📊' },
-  { to: '/budget', label: '예산', icon: '🎯' },
-]
 
 /**
  * 로그인한 뒤 모든 화면을 감싸는 기본 틀
@@ -41,22 +35,8 @@ export default function AppLayout() {
           가계부
         </div>
 
-        <nav className="sidebar-nav">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                `nav-item${isActive ? ' is-active' : ''}`
-              }
-            >
-              <span className="nav-icon" aria-hidden="true">
-                {item.icon}
-              </span>
-              {item.label}
-            </NavLink>
-          ))}
+        <nav className="sidebar-nav" aria-label="메뉴">
+          <NavTree nodes={NAV_TREE} />
         </nav>
 
         <div className="sidebar-footer">
