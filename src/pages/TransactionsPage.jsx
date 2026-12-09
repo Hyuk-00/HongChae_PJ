@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   addTransaction,
   deleteTransaction,
-  subscribeTransactions,
   updateTransaction,
 } from '../services/transactionService'
+import { useTransactions } from '../hooks/useTransactions'
 import TransactionModal from '../components/TransactionModal'
 import { getCategory } from '../constants/categories'
 import {
@@ -12,52 +12,25 @@ import {
   formatDateLabel,
   formatMonthLabel,
   formatWon,
-  monthRange,
   shiftMonth,
 } from '../utils/format'
 import './TransactionsPage.css'
 
-const EMPTY_LIST = []
-
 /**
  * 거래 내역 화면
- * - 월을 고르면 그 달의 거래를 subscribeTransactions로 구독한다. (목록이 바뀌면 자동 갱신)
+ * - 월을 고르면 그 달의 거래를 useTransactions 훅으로 구독한다. (목록이 바뀌면 자동 갱신)
  * - 거래를 누르면 수정 창, + 버튼을 누르면 추가 창이 열린다.
  */
 export default function TransactionsPage() {
   const [month, setMonth] = useState(currentMonth())
-  // 어떤 달의 결과인지 같이 저장해서, 달을 바꾸면 자동으로 '불러오는 중'이 된다.
-  const [result, setResult] = useState({ month: null, list: [], error: '' })
   // null: 창 닫힘 / { mode: 'add' } / { mode: 'edit', transaction }
   const [modal, setModal] = useState(null)
 
-  useEffect(() => {
-    try {
-      // 돌려받은 '구독 해제 함수'를 그대로 반환 → 달이 바뀌거나 화면이 사라지면 해제
-      return subscribeTransactions(monthRange(month), (list) => {
-        setResult({ month, list, error: '' })
-      })
-    } catch (err) {
-      // 구독 시작이 실패하면 에러를 표시한다.
-      // effect 안에서 setState를 바로 부르지 않도록 한 박자 늦춘다. (react-hooks/set-state-in-effect)
-      let cancelled = false
-      Promise.resolve().then(() => {
-        if (!cancelled) {
-          setResult({
-            month,
-            list: [],
-            error: err?.message ?? '목록을 불러오지 못했어요.',
-          })
-        }
-      })
-      return () => {
-        cancelled = true
-      }
-    }
-  }, [month])
-
-  const loading = result.month !== month
-  const list = loading ? EMPTY_LIST : result.list
+  // 이 달의 거래 목록 (Observer: 바뀌면 자동으로 다시 받음)
+  const { list, loading, error } = useTransactions(
+    month,
+    '목록을 불러오지 못했어요.',
+  )
 
   // 화면 위쪽 카드에 보여줄 이 달의 합계
   const totals = useMemo(
@@ -155,9 +128,9 @@ export default function TransactionsPage() {
       <section className="card tx-card">
         {loading ? (
           <p className="state-text">불러오는 중...</p>
-        ) : result.error ? (
+        ) : error ? (
           <p className="state-text is-error" role="alert">
-            {result.error}
+            {error}
           </p>
         ) : groups.length === 0 ? (
           <div className="empty">
