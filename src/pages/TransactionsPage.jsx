@@ -8,6 +8,7 @@ import { useTransactions } from '../hooks/useTransactions'
 import TransactionModal from '../components/TransactionModal'
 import AsyncContent from '../components/AsyncContent'
 import { getCategory } from '../constants/categories'
+import { withErrorLog } from '../utils/withErrorLog'
 import {
   currentMonth,
   formatDateLabel,
@@ -16,6 +17,11 @@ import {
   shiftMonth,
 } from '../utils/format'
 import './TransactionsPage.css'
+
+// 실패하면 콘솔에 기록이 남도록 감싼 서비스 함수 (Decorator)
+const addTx = withErrorLog(addTransaction, 'addTransaction')
+const updateTx = withErrorLog(updateTransaction, 'updateTransaction')
+const deleteTx = withErrorLog(deleteTransaction, 'deleteTransaction')
 
 /**
  * 거래 내역 화면
@@ -61,15 +67,15 @@ export default function TransactionsPage() {
   // 저장 / 삭제가 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
   async function handleSave(data) {
     if (modal.mode === 'add') {
-      await addTransaction(data)
+      await addTx(data)
     } else {
-      await updateTransaction(modal.transaction.id, data)
+      await updateTx(modal.transaction.id, data)
     }
     setModal(null)
   }
 
   async function handleDelete() {
-    await deleteTransaction(modal.transaction.id)
+    await deleteTx(modal.transaction.id)
     setModal(null)
   }
 

@@ -6,6 +6,7 @@ import SummaryCards from '../components/home/SummaryCards'
 import RecentTransactions from '../components/home/RecentTransactions'
 import BudgetOverview from '../components/home/BudgetOverview'
 import TransactionModal from '../components/TransactionModal'
+import { withErrorLog } from '../utils/withErrorLog'
 import {
   currentMonth,
   formatMonthLabel,
@@ -13,6 +14,11 @@ import {
   shiftMonth,
 } from '../utils/format'
 import './HomePage.css'
+
+// 실패하면 콘솔에 기록이 남도록 감싼 서비스 함수 (Decorator)
+const loadSummary = withErrorLog(getSummary, 'getSummary')
+const loadBudgetStatus = withErrorLog(getBudgetStatus, 'getBudgetStatus')
+const addTx = withErrorLog(addTransaction, 'addTransaction')
 
 /**
  * 홈 화면
@@ -31,8 +37,8 @@ export default function HomePage() {
   useEffect(() => {
     let ignore = false
     Promise.all([
-      getSummary({ ...monthRange(month), groupBy: 'category' }),
-      getSummary({ ...monthRange(shiftMonth(month, -1)), groupBy: 'category' }),
+      loadSummary({ ...monthRange(month), groupBy: 'category' }),
+      loadSummary({ ...monthRange(shiftMonth(month, -1)), groupBy: 'category' }),
     ])
       .then(([current, previous]) => {
         if (!ignore) setSummary({ data: { current, previous }, error: '' })
@@ -53,7 +59,7 @@ export default function HomePage() {
   // 이번 달 예산 사용률 불러오기
   useEffect(() => {
     let ignore = false
-    getBudgetStatus(month)
+    loadBudgetStatus(month)
       .then((data) => {
         if (!ignore) setBudgets({ loaded: true, data, error: '' })
       })
@@ -74,7 +80,7 @@ export default function HomePage() {
   // 저장이 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
   // getSummary·getBudgetStatus는 구독이 아니라서, 저장 뒤 직접 다시 불러온다.
   async function handleSave(data) {
-    await addTransaction(data)
+    await addTx(data)
     setModalOpen(false)
     setReloadKey((key) => key + 1)
   }
