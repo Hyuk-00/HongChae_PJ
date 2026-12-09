@@ -5,9 +5,11 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   query,
   serverTimestamp,
+  updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
@@ -15,7 +17,7 @@ import { db } from '../firebase/config.js';
 import { fromFirestoreError } from './errors.js';
 import { requireUid } from './session.js';
 import { todayString, validateRecurring, validateTransaction } from './validators.js';
-import { dueDates, firstMonth } from '../utils/recurring.js';
+import { dueDates, firstMonth, laterMonth } from '../utils/recurring.js';
 
 const COLLECTION = 'recurrings';
 const TRANSACTIONS = 'transactions';
@@ -38,6 +40,26 @@ export async function addRecurring(data) {
       createdAt: serverTimestamp(),
     });
     return { id: ref.id, ownerId: uid, type, amount, category, day, memo, nextMonth };
+  } catch (error) {
+    throw fromFirestoreError(error);
+  }
+}
+
+// 고정 지출 수정. 이미 만들어진 거래는 바뀌지 않고, 앞으로 만들 거래부터 새 값이 적용된다.
+// - 매달 날짜를 바꾸면 다음 거래 달을 다시 계산하되, 이미 지난 달로는 돌아가지 않는다. (중복 방지)
+export async function updateRecurring(id, data) {
+  requireUid();
+  validateRecurring(data ?? {});
+  const { type, amount, category, day, memo = '' } = data;
+  try {
+    const ref = doc(db, COLLECTION, id);
+    const current = await getDoc(ref);
+    if (!current.exists()) throw { code: 'not-found' };
+    const before = current.data();
+    const nextMonth =
+      before.day === day ? before.nextMonth : laterMonth(before.nextMonth, firstMonth(day, todayString()));
+    await updateDoc(ref, { type, amount, category, day, memo, nextMonth });
+    return { id, ownerId: before.ownerId, type, amount, category, day, memo, nextMonth };
   } catch (error) {
     throw fromFirestoreError(error);
   }

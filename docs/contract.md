@@ -73,6 +73,7 @@
 | 함수 | 넣는 값 | 돌려받는 값 |
 |---|---|---|
 | `addRecurring({ type, amount, category, day, memo })` | 거래와 같은 값, 날짜 대신 `day`(매달 1~31일) | 저장된 고정 지출 `{ id, ownerId, ..., nextMonth }` |
+| `updateRecurring(id, { type, amount, category, day, memo })` | 고정 지출 id와 새 값 | 수정된 고정 지출 (이미 만들어진 거래는 그대로, 앞으로 만들 거래부터 적용) |
 | `fetchRecurrings()` | 없음 | 내 고정 지출 목록 (`day` 이른 순) |
 | `deleteRecurring(id)` | 고정 지출 id | 없음 (이미 만들어진 거래는 남는다) |
 | `applyRecurring()` | 없음 | 새로 만든 거래 개수 |
