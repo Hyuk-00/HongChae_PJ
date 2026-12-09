@@ -72,8 +72,17 @@ export async function fetchRecurrings() {
     const snapshot = await getDocs(query(collection(db, COLLECTION), where('ownerId', '==', uid)));
     return snapshot.docs
       .map((d) => {
-        const { createdAt, ...data } = d.data({ serverTimestamps: 'estimate' });
-        return { id: d.id, ...data };
+        const data = d.data()
+        return {
+          id: d.id,
+          ownerId: data.ownerId,
+          type: data.type,
+          amount: data.amount,
+          category: data.category,
+          day: data.day,
+          memo: data.memo ?? '',
+          nextMonth: data.nextMonth,
+        }
       })
       .sort((a, b) => a.day - b.day);
   } catch (error) {
