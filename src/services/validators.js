@@ -69,8 +69,9 @@ export function assertMonth(month) {
 }
 
 // 예산은 지출 카테고리에만 만들 수 있다.
+// 한도 0원은 "예산 없음"이라는 뜻이라 허용한다. (budgetService.setBudget이 예산을 지운다)
 export function validateBudget({ month, category, limit }) {
   assertMonth(month);
   assertCategory(category, 'expense');
-  if (!Number.isInteger(limit) || limit < 1) throw createError('INVALID_AMOUNT');
+  if (!Number.isInteger(limit) || limit < 0) throw createError('INVALID_AMOUNT');
 }
