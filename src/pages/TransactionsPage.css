@@ -211,3 +211,36 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== 거래 걸러 보기 ===== */
+.tx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.type-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(22, 78, 70, 0.08);
+}
+
+.type-tab {
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 11px;
+  background: none;
+  color: #6b7a89;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.type-tab.is-active {
+  background: #e3f6ee;
+  color: #128a5e;
+}

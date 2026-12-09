@@ -9,6 +9,7 @@ import TransactionModal from '../components/TransactionModal'
 import AsyncContent from '../components/AsyncContent'
 import { getCategory } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
+import { filterTransactions } from '../utils/filterTransactions'
 import {
   currentMonth,
   formatDateLabel,
@@ -23,6 +24,13 @@ const addTx = withErrorLog(addTransaction, 'addTransaction')
 const updateTx = withErrorLog(updateTransaction, 'updateTransaction')
 const deleteTx = withErrorLog(deleteTransaction, 'deleteTransaction')
 
+// 수입/지출 탭
+const TYPE_TABS = [
+  { value: 'all', label: '전체' },
+  { value: 'expense', label: '지출' },
+  { value: 'income', label: '수입' },
+]
+
 /**
  * 거래 내역 화면
  * - 월을 고르면 그 달의 거래를 useTransactions 훅으로 구독한다. (목록이 바뀌면 자동 갱신)
@@ -30,6 +38,7 @@ const deleteTx = withErrorLog(deleteTransaction, 'deleteTransaction')
  */
 export default function TransactionsPage() {
   const [month, setMonth] = useState(currentMonth())
+  const [typeFilter, setTypeFilter] = useState('all')
   // null: 창 닫힘 / { mode: 'add' } / { mode: 'edit', transaction }
   const [modal, setModal] = useState(null)
 
@@ -53,16 +62,22 @@ export default function TransactionsPage() {
     [list],
   )
 
+  // 탭·필터로 걸러진 목록 (위쪽 합계 카드는 걸러지지 않은 전체 기준)
+  const visible = useMemo(
+    () => filterTransactions(list, { type: typeFilter }),
+    [list, typeFilter],
+  )
+
   // 날짜별로 묶기 (최신 날짜가 위로)
   const groups = useMemo(() => {
-    const sorted = [...list].sort((a, b) => b.date.localeCompare(a.date))
+    const sorted = [...visible].sort((a, b) => b.date.localeCompare(a.date))
     const byDate = new Map()
     for (const t of sorted) {
       if (!byDate.has(t.date)) byDate.set(t.date, [])
       byDate.get(t.date).push(t)
     }
     return [...byDate.entries()]
-  }, [list])
+  }, [visible])
 
   // 저장 / 삭제가 실패하면 에러가 그대로 창(TransactionModal)으로 전달되어 표시된다.
   async function handleSave(data) {
@@ -132,25 +147,46 @@ export default function TransactionsPage() {
         </div>
       </section>
 
+      <div className="tx-filters">
+        <div className="type-tabs" role="tablist" aria-label="거래 종류">
+          {TYPE_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              type="button"
+              role="tab"
+              aria-selected={typeFilter === tab.value}
+              className={`type-tab${typeFilter === tab.value ? ' is-active' : ''}`}
+              onClick={() => setTypeFilter(tab.value)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <section className="card tx-card">
         <AsyncContent
           loading={loading}
           error={error}
           isEmpty={groups.length === 0}
           empty={
-            <div className="empty">
-              <p className="empty-icon" aria-hidden="true">
-                🗒️
-              </p>
-              <p>{formatMonthLabel(month)}에는 아직 기록이 없어요.</p>
-              <button
-                type="button"
-                className="btn-primary-sm"
-                onClick={() => setModal({ mode: 'add' })}
-              >
-                첫 거래 추가하기
-              </button>
-            </div>
+            list.length === 0 ? (
+                <div className="empty">
+                  <p className="empty-icon" aria-hidden="true">
+                    🗒️
+                  </p>
+                  <p>{formatMonthLabel(month)}에는 아직 기록이 없어요.</p>
+                  <button
+                    type="button"
+                    className="btn-primary-sm"
+                    onClick={() => setModal({ mode: 'add' })}
+                  >
+                    첫 거래 추가하기
+                  </button>
+                </div>
+            ) : (
+              <p className="state-text">조건에 맞는 거래가 없어요.</p>
+            )
           }
         >
           {groups.map(([date, items]) => (
