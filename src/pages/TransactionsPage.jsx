@@ -7,7 +7,7 @@ import {
 import { useTransactions } from '../hooks/useTransactions'
 import TransactionModal from '../components/TransactionModal'
 import AsyncContent from '../components/AsyncContent'
-import { getCategory } from '../constants/categories'
+import { CATEGORIES, getCategory } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
 import { filterTransactions } from '../utils/filterTransactions'
 import {
@@ -39,6 +39,7 @@ const TYPE_TABS = [
 export default function TransactionsPage() {
   const [month, setMonth] = useState(currentMonth())
   const [typeFilter, setTypeFilter] = useState('all')
+  const [categoryFilter, setCategoryFilter] = useState('')
   // null: 창 닫힘 / { mode: 'add' } / { mode: 'edit', transaction }
   const [modal, setModal] = useState(null)
 
@@ -64,8 +65,9 @@ export default function TransactionsPage() {
 
   // 탭·필터로 걸러진 목록 (위쪽 합계 카드는 걸러지지 않은 전체 기준)
   const visible = useMemo(
-    () => filterTransactions(list, { type: typeFilter }),
-    [list, typeFilter],
+    () =>
+      filterTransactions(list, { type: typeFilter, category: categoryFilter }),
+    [list, typeFilter, categoryFilter],
   )
 
   // 날짜별로 묶기 (최신 날짜가 위로)
@@ -95,6 +97,18 @@ export default function TransactionsPage() {
   }
 
   const isCurrentMonth = month >= currentMonth()
+
+  // 고른 탭에 맞는 카테고리만 고를 수 있게
+  const categoryOptions =
+    typeFilter === 'all'
+      ? [...CATEGORIES.expense, ...CATEGORIES.income]
+      : CATEGORIES[typeFilter]
+
+  // 탭을 바꾸면 그 탭에 없는 카테고리가 남지 않도록 카테고리 선택을 지운다
+  function changeType(nextType) {
+    setTypeFilter(nextType)
+    setCategoryFilter('')
+  }
 
   return (
     <div className="page">
@@ -156,12 +170,26 @@ export default function TransactionsPage() {
               role="tab"
               aria-selected={typeFilter === tab.value}
               className={`type-tab${typeFilter === tab.value ? ' is-active' : ''}`}
-              onClick={() => setTypeFilter(tab.value)}
+              onClick={() => changeType(tab.value)}
             >
               {tab.label}
             </button>
           ))}
         </div>
+
+        <select
+          className="filter-select"
+          value={categoryFilter}
+          onChange={(e) => setCategoryFilter(e.target.value)}
+          aria-label="카테고리"
+        >
+          <option value="">전체 카테고리</option>
+          {categoryOptions.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.icon} {c.label}
+            </option>
+          ))}
+        </select>
       </div>
 
       <section className="card tx-card">
