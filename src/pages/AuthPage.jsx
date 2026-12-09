@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import './AuthPage.css'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 // 로그인 / 회원가입 화면에 들어갈 글자들
 const MODES = {
@@ -21,6 +22,26 @@ const MODES = {
   },
 }
 
+// 이메일 기억하기: 브라우저(localStorage)에 이메일만 저장한다. 비밀번호는 저장하지 않는다.
+const REMEMBER_KEY = 'household.rememberedEmail'
+
+function readRememberedEmail() {
+  try {
+    return localStorage.getItem(REMEMBER_KEY) ?? ''
+  } catch {
+    return '' // 저장소를 쓸 수 없는 환경이면 그냥 빈칸
+  }
+}
+
+function saveRememberedEmail(email, remember) {
+  try {
+    if (remember) localStorage.setItem(REMEMBER_KEY, email)
+    else localStorage.removeItem(REMEMBER_KEY)
+  } catch {
+    // 저장에 실패해도 로그인에는 영향 없음
+  }
+}
+
 /**
  * 로그인 / 회원가입 화면
  * - onLogin(email, password), onSignUp(email, password)를 props로 받는다.
@@ -35,9 +56,11 @@ export default function AuthPage({ onLogin, onSignUp }) {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [remember, setRemember] = useState(() => readRememberedEmail() !== '')
+  const [showPassword, setShowPassword] = useState(false)
 
   const text = MODES[mode]
   const isSignup = mode === 'signup'
+  usePageTitle(isSignup ? '회원가입' : '로그인')
   const passwordMismatch =
     isSignup && passwordConfirm !== '' && password !== passwordConfirm
 
@@ -141,21 +164,33 @@ export default function AuthPage({ onLogin, onSignUp }) {
 
             <label className="field">
               <span>비밀번호</span>
-              <input
-                type="password"
-                autoComplete={isSignup ? 'new-password' : 'current-password'}
-                placeholder={isSignup ? '6자 이상' : '비밀번호'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-              />
+              <span className="password-input">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={isSignup ? 'new-password' : 'current-password'}
+                  placeholder={isSignup ? '6자 이상' : '비밀번호'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  aria-label={showPassword ? '비밀번호 숨기기' : '비밀번호 보기'}
+                  aria-pressed={showPassword}
+                  disabled={loading}
+                >
+                  {showPassword ? '숨기기' : '보기'}
+                </button>
+              </span>
             </label>
 
             {isSignup && (
               <label className="field">
                 <span>비밀번호 확인</span>
                 <input
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   placeholder="비밀번호를 한 번 더 입력"
                   value={passwordConfirm}
@@ -202,24 +237,4 @@ export default function AuthPage({ onLogin, onSignUp }) {
       </div>
     </div>
   )
-}
-
-// 이메일 기억하기: 브라우저(localStorage)에 이메일만 저장한다. 비밀번호는 저장하지 않는다.
-const REMEMBER_KEY = 'household.rememberedEmail'
-
-function readRememberedEmail() {
-  try {
-    return localStorage.getItem(REMEMBER_KEY) ?? ''
-  } catch {
-    return '' // 저장소를 쓸 수 없는 환경이면 그냥 빈칸
-  }
-}
-
-function saveRememberedEmail(email, remember) {
-  try {
-    if (remember) localStorage.setItem(REMEMBER_KEY, email)
-    else localStorage.removeItem(REMEMBER_KEY)
-  } catch {
-    // 저장에 실패해도 로그인에는 영향 없음
-  }
 }

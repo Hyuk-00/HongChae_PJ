@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { subscribeTransactions } from '../../services/transactionService'
+import { useTransactions } from '../../hooks/useTransactions'
+import AsyncContent from '../AsyncContent'
 import { getCategory } from '../../constants/categories'
-import { formatDateLabel, formatWon, monthRange } from '../../utils/format'
+import { formatDateLabel, formatWon } from '../../utils/format'
 
 const RECENT_COUNT = 5
 
@@ -13,36 +13,14 @@ const RECENT_COUNT = 5
  */
 export default function RecentTransactions({ month, onAdd }) {
   const navigate = useNavigate()
-  const [result, setResult] = useState({ month: null, list: [], error: '' })
+  // 이번 달 거래 (Observer: 추가·수정·삭제되면 자동으로 다시 받음)
+  const { list, loading, error } = useTransactions(
+    month,
+    '최근 거래를 불러오지 못했어요.',
+  )
 
-    // 이번 달 거래를 구독 (추가·수정·삭제되면 자동으로 다시 받음)
-  useEffect(() => {
-    try {
-      return subscribeTransactions(monthRange(month), (list) => {
-        setResult({ month, list, error: '' })
-      })
-    } catch (err) {
-      // 구독 시작이 실패하면 에러를 표시한다.
-      // effect 안에서 setState를 바로 부르지 않도록 한 박자 늦춘다. (react-hooks/set-state-in-effect)
-      let cancelled = false
-      Promise.resolve().then(() => {
-        if (!cancelled) {
-          setResult({
-            month,
-            list: [],
-            error: err?.message ?? '최근 거래를 불러오지 못했어요.',
-          })
-        }
-      })
-      return () => {
-        cancelled = true
-      }
-    }
-  }, [month])
-
-  const loading = result.month !== month
   // 최신 날짜 순으로 5건
-  const recent = [...result.list]
+  const recent = [...list]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, RECENT_COUNT)
 
@@ -59,20 +37,20 @@ export default function RecentTransactions({ month, onAdd }) {
         </button>
       </header>
 
-      {loading ? (
-        <p className="home-state">불러오는 중...</p>
-      ) : result.error ? (
-        <p className="home-state is-error" role="alert">
-          {result.error}
-        </p>
-      ) : recent.length === 0 ? (
-        <div className="home-empty">
-          <p>이번 달 기록이 아직 없어요.</p>
-          <button type="button" className="btn-primary-sm" onClick={onAdd}>
-            거래 추가하기
-          </button>
-        </div>
-      ) : (
+      <AsyncContent
+        loading={loading}
+        error={error}
+        isEmpty={recent.length === 0}
+        stateClassName="home-state"
+        empty={
+          <div className="home-empty">
+            <p>이번 달 기록이 아직 없어요.</p>
+            <button type="button" className="btn-primary-sm" onClick={onAdd}>
+              거래 추가하기
+            </button>
+          </div>
+        }
+      >
         <ul className="recent-list">
           {recent.map((t) => {
             const category = getCategory(t.category)
@@ -103,7 +81,7 @@ export default function RecentTransactions({ month, onAdd }) {
             )
           })}
         </ul>
-      )}
+      </AsyncContent>
     </section>
   )
 }

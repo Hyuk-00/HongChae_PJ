@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import { getCategory } from '../../constants/categories'
 import { formatWon } from '../../utils/format'
+import AsyncContent from '../AsyncContent'
 
 const WARNING_RATE = 80 // 이 % 이상이면 주황색
 const SHOW_COUNT = 3 // 사용률이 높은 순으로 3개만
@@ -27,24 +28,24 @@ export default function BudgetOverview({ loading, error, budgets }) {
           예산 관리 ›
         </button>
       </header>
-      {loading ? (
-        <p className="home-state">불러오는 중...</p>
-      ) : error ? (
-        <p className="home-state is-error" role="alert">
-          {error}
-        </p>
-      ) : top.length === 0 ? (
-        <div className="home-empty">
-          <p>이번 달 예산이 아직 없어요.</p>
-          <button
-            type="button"
-            className="btn-primary-sm"
-            onClick={() => navigate('/budget')}
-          >
-            예산 설정하러 가기
-          </button>
-        </div>
-      ) : (
+      <AsyncContent
+        loading={loading}
+        error={error}
+        isEmpty={top.length === 0}
+        stateClassName="home-state"
+        empty={
+          <div className="home-empty">
+            <p>이번 달 예산이 아직 없어요.</p>
+            <button
+              type="button"
+              className="btn-primary-sm"
+              onClick={() => navigate('/budget')}
+            >
+              예산 설정하러 가기
+            </button>
+          </div>
+        }
+      >
         <ul className="budget-list">
           {top.map((b) => {
             const category = getCategory(b.category)
@@ -71,7 +72,7 @@ export default function BudgetOverview({ loading, error, budgets }) {
             )
           })}
         </ul>
-      )}
+      </AsyncContent>
     </section>
   )
 }

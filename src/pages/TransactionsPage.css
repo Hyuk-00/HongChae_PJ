@@ -211,3 +211,78 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== 거래 걸러 보기 ===== */
+.tx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.type-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(22, 78, 70, 0.08);
+}
+
+.type-tab {
+  height: 36px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 11px;
+  background: none;
+  color: #6b7a89;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.type-tab.is-active {
+  background: #e3f6ee;
+  color: #128a5e;
+}
+
+.filter-select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid #e1e8ec;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.filter-select:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(31, 181, 127, 0.15);
+}
+
+.filter-search {
+  flex: 1;
+  min-width: 160px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid #e1e8ec;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--color-text);
+  font-size: 14px;
+}
+.filter-search:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(31, 181, 127, 0.15);
+}
+
+/* 지난달을 보고 있을 때만 나오는 "이번 달로" 버튼 */
+.month-nav .month-today {
+  width: auto;
+  padding: 0 12px;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+}

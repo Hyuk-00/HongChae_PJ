@@ -1,0 +1,29 @@
+/* ===== 404 화면 ===== */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 56px 24px;
+  text-align: center;
+}
+.not-found h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.not-found-code {
+  margin: 0;
+  color: var(--color-primary);
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* 링크를 버튼 모양으로 (.btn-primary-sm 모양을 같이 씀) */
+.not-found-home {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
