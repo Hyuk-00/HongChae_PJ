@@ -1,0 +1,269 @@
+/* 통계 화면 — 다른 화면(.card, 앱 색, 월 이동 버튼)과 같은 모양을 쓴다.
+   클래스 이름은 st- 로 시작해서 다른 화면 스타일과 겹치지 않게 한다. */
+
+/* ===== 기간 선택 (이번 달 / 지난달) — 흰 알약 안에 버튼 두 개 ===== */
+.st-period {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.st-toggle {
+  display: inline-flex;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 2px 12px rgba(31, 60, 52, 0.1);
+}
+
+.st-toggle button {
+  min-width: 96px;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: #6b7685;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.st-toggle button:hover:not(.is-active) {
+  background: #f3f6f5;
+}
+.st-toggle button.is-active {
+  background: #e3f1e9;
+  color: #3f8a63;
+}
+
+.st-month {
+  margin-left: 6px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* ===== 불러오는 중 / 빈 상태 / 에러 ===== */
+.st-state {
+  margin: 0;
+  padding: 40px 16px;
+  color: var(--color-muted);
+  text-align: center;
+}
+.st-state.is-error {
+  color: var(--color-danger);
+}
+
+/* ===== 차트 카드 ===== */
+/* 큰 화면에서는 두 카드를 나란히, 좁은 화면(모바일)에서는 위아래로 */
+.st-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.st-card {
+  min-width: 0; /* 안쪽 차트가 카드 밖으로 튀어나가지 않게 */
+  padding: 20px 20px 16px;
+  overflow: hidden;
+}
+
+.st-card h2 {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.st-total {
+  margin: 4px 0 8px;
+  padding: 0 4px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.st-total strong {
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.st-chart {
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+}
+
+/* ===== 카테고리 목록 ===== */
+.st-list {
+  margin: 12px 0 0;
+  padding: 0 4px;
+  list-style: none;
+}
+
+.st-list li {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid #eef3f2;
+  font-size: 14px;
+}
+
+.st-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+}
+
+.st-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-amount {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.st-rate {
+  color: var(--color-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ===== 달력으로 보는 일별 지출 (두 카드 아래, 가로 전체) ===== */
+.st-calendar-card {
+  grid-column: 1 / -1;
+}
+
+.st-calendar {
+  display: grid;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.st-cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.st-cal-head span {
+  padding: 4px 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.st-cal-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 76px;
+  padding: 6px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  background: #f6f9f8;
+}
+.st-cal-cell.has-money {
+  background: #eef7f3;
+}
+.st-cal-cell.is-empty {
+  background: transparent;
+}
+.st-cal-cell.is-today {
+  border-color: var(--color-primary);
+}
+
+.st-cal-day {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.st-cal-day.is-sun,
+.st-cal-head .is-sun {
+  color: var(--color-danger);
+}
+.st-cal-day.is-sat,
+.st-cal-head .is-sat {
+  color: #3b82b6;
+}
+
+.st-cal-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-height: 30px;
+  gap: 1px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.st-cal-money span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-cal-income {
+  color: var(--color-primary-dark);
+}
+.st-cal-expense {
+  color: var(--color-danger);
+}
+
+.st-cal-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 4px 0 0;
+  padding: 0 4px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.st-cal-summary strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+.st-cal-summary .is-income strong {
+  color: var(--color-primary-dark);
+}
+.st-cal-summary .is-expense strong {
+  color: var(--color-danger);
+}
+
+/* ===== 화면이 좁을 때 (휴대폰): 카드를 위아래로, 여백은 홈 화면과 같게 ===== */
+@media (max-width: 900px) {
+  .st-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .st-card {
+    padding: 16px 12px 12px;
+  }
+
+  .st-calendar,
+  .st-cal-row {
+    gap: 3px;
+  }
+
+  .st-cal-cell {
+    min-height: 62px;
+    padding: 4px 4px;
+    border-radius: 8px;
+  }
+
+  .st-cal-money {
+    font-size: 10.5px;
+  }
+}
