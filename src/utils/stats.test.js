@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryShares, daysInMonth, fillDays } from './stats.js'
+import { buildCalendar, categoryShares, daysInMonth, fillDays } from './stats.js'
 
 describe('daysInMonth', () => {
   it('달마다 마지막 날짜를 돌려준다 (윤년 포함)', () => {
@@ -11,21 +11,21 @@ describe('daysInMonth', () => {
 })
 
 describe('fillDays', () => {
-  it('지출 없는 날도 0원으로 채워 1일부터 말일까지 만든다', () => {
+  it('거래 없는 날도 0원으로 채워 1일부터 말일까지 만든다', () => {
     const days = fillDays('2026-11', [
       { key: '2026-11-03', income: 0, expense: 5000 },
       { key: '2026-11-30', income: 0, expense: 1200 },
     ])
     expect(days).toHaveLength(30)
-    expect(days[0]).toEqual({ date: '2026-11-01', day: 1, expense: 0 })
-    expect(days[2]).toEqual({ date: '2026-11-03', day: 3, expense: 5000 })
+    expect(days[0]).toEqual({ date: '2026-11-01', day: 1, income: 0, expense: 0 })
+    expect(days[2]).toEqual({ date: '2026-11-03', day: 3, income: 0, expense: 5000 })
     expect(days[29].expense).toBe(1200)
   })
 
-  it('지출이 하나도 없으면 전부 0원이다', () => {
+  it('거래가 하나도 없으면 수입·지출 모두 0원이다', () => {
     const days = fillDays('2026-12', [])
     expect(days).toHaveLength(31)
-    expect(days.every((d) => d.expense === 0)).toBe(true)
+    expect(days.every((d) => d.expense === 0 && d.income === 0)).toBe(true)
   })
 })
 
@@ -61,5 +61,30 @@ describe('categoryShares', () => {
   it('지출이 없으면 빈 목록이다', () => {
     expect(categoryShares([])).toEqual([])
     expect(categoryShares([{ key: 'salary', income: 1000, expense: 0 }])).toEqual([])
+  })
+})
+
+describe('buildCalendar', () => {
+  it('한 주는 7칸이고, 1일은 그 요일 칸에서 시작한다', () => {
+    // 2026-12-01 은 화요일(2)
+    const weeks = buildCalendar('2026-12', fillDays('2026-12'))
+    expect(weeks.every((week) => week.length === 7)).toBe(true)
+    expect(weeks[0].slice(0, 2)).toEqual([null, null])
+    expect(weeks[0][2].day).toBe(1)
+  })
+
+  it('말일까지 빠짐없이 들어가고 뒤쪽은 빈 칸으로 채운다', () => {
+    const weeks = buildCalendar('2026-12', fillDays('2026-12'))
+    const filled = weeks.flat().filter(Boolean)
+    expect(filled).toHaveLength(31)
+    expect(filled[30].day).toBe(31)
+    expect(weeks.flat().length % 7).toBe(0)
+  })
+
+  it('수입·지출 금액이 날짜 칸에 그대로 담긴다', () => {
+    const days = fillDays('2026-12', [{ key: '2026-12-08', income: 30000, expense: 48000 }])
+    const cell = buildCalendar('2026-12', days).flat().find((c) => c && c.day === 8)
+    expect(cell.income).toBe(30000)
+    expect(cell.expense).toBe(48000)
   })
 })
