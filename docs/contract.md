@@ -71,7 +71,8 @@
 | 함수 | 넣는 값 | 돌려받는 값 |
 |---|---|---|
 | `getSummary({ from, to, groupBy })` | 기간, `"day"` / `"month"` / `"category"` | `{ income, expense, balance, items: [{ key, income, expense }] }` |
-| `setBudget({ month, category, limit })` | 예산 정보 | 저장된 예산 |
+| `setBudget({ month, category, limit })` | 예산 정보. `limit`이 0이면 그 예산을 지운다 | 저장된 예산 (0이면 `null`) |
+| `deleteBudget({ month, category })` | 예산 정보 | 없음 (원래 없어도 에러 없음) |
 | `getBudgetStatus(month)` | `"2026-11"` | `[{ category, limit, spent, rate, over }]` |
 
 - `rate`: 사용률(%) = spent / limit × 100, 소수점 첫째 자리까지
