@@ -1,9 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { applyRecurring } from '../services/recurringService'
+import { withErrorLog } from '../utils/withErrorLog'
 import NavTree from '../components/NavTree'
 import { NAV_TREE } from '../constants/navigation'
 import './AppLayout.css'
+
+// 날짜가 된 고정 지출을 거래로 채운다. 실패해도 화면은 그대로 쓰고, 콘솔에만 기록한다.
+const fillRecurring = withErrorLog(applyRecurring, 'applyRecurring')
 
 /**
  * 로그인한 뒤 모든 화면을 감싸는 기본 틀
@@ -15,6 +20,11 @@ export default function AppLayout() {
   const { user, signOut } = useAuth()
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
+
+  // 로그인한 뒤 화면이 처음 열릴 때 한 번, 날짜가 된 고정 지출을 거래 내역에 채운다.
+  useEffect(() => {
+    fillRecurring().catch(() => {})
+  }, [])
 
   async function handleSignOut() {
     setError('')

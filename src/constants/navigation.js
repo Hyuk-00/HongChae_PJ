@@ -14,6 +14,7 @@ export const NAV_TREE = [
     children: [
       { to: '/transactions', label: '거래 내역', icon: '🧾' },
       { to: '/budget', label: '예산', icon: '🎯' },
+      { to: '/recurring', label: '고정 지출', icon: '🔁' },
       { to: '/stats', label: '통계', icon: '📊' },
     ],
   },
