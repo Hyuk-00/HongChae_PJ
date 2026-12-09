@@ -4,7 +4,7 @@ import AppLayout from './layouts/AppLayout'
 import TransactionsPage from './pages/TransactionsPage'
 import HomePage from './pages/HomePage'
 import BudgetPage from './pages/BudgetPage'
-import PlaceholderPage from './pages/PlaceholderPage'
+import StatsPage from './pages/StatsPage'
 import NotFoundPage from './pages/NotFoundPage'
 import AuthProvider from './contexts/AuthProvider'
 import { useAuth } from './hooks/useAuth'
@@ -37,15 +37,7 @@ function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="transactions" element={<TransactionsPage />} />
-          <Route
-            path="stats"
-            element={
-              <PlaceholderPage
-                title="통계"
-                description="카테고리별, 날짜별로 지출을 분석해요."
-              />
-            }
-          />
+          <Route path="stats" element={<StatsPage />} />
           <Route path="budget" element={<BudgetPage />} />
           {/* 없는 주소로 들어오면 404 화면 */}
           <Route path="*" element={<NotFoundPage />} />
