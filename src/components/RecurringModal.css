@@ -1,0 +1,8 @@
+/* 고정 지출 추가 창 — 기본 모양은 거래 창(TransactionModal.css)과 같다 */
+.rc-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}

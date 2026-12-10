@@ -19,6 +19,30 @@ service cloud.firestore {
         && request.resource.data.amount <= 10000000;
     }
 
+    // 고정 지출: 매달 같은 날 자동으로 거래를 만드는 규칙 (nextMonth는 다음에 만들 달)
+    match /recurrings/{id} {
+      allow read, delete: if request.auth != null
+        && resource.data.ownerId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.type in ['income', 'expense']
+        && request.resource.data.amount is int
+        && request.resource.data.amount >= 1
+        && request.resource.data.amount <= 10000000
+        && request.resource.data.day is int
+        && request.resource.data.day >= 1
+        && request.resource.data.day <= 31;
+      allow update: if request.auth != null
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.amount is int
+        && request.resource.data.amount >= 1
+        && request.resource.data.amount <= 10000000
+        && request.resource.data.day is int
+        && request.resource.data.day >= 1
+        && request.resource.data.day <= 31;
+    }
+
     match /budgets/{id} {
       allow read, delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
       allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid

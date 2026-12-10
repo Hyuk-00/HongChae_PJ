@@ -7,6 +7,7 @@ export const ERROR_MESSAGES = {
   INVALID_CATEGORY: '카테고리를 선택해 주세요.',
   INVALID_TYPE: '수입 또는 지출을 선택해 주세요.',
   MEMO_TOO_LONG: '메모는 30자 이하로 입력해 주세요.',
+  INVALID_DAY: '매달 몇 일인지 1일부터 31일 사이로 입력해 주세요.',
   NOT_LOGGED_IN: '로그인이 필요해요.',
   PERMISSION_DENIED: '접근 권한이 없어요.',
   NOT_FOUND: '해당 기록을 찾을 수 없어요.',

@@ -5,6 +5,7 @@ import TransactionsPage from './pages/TransactionsPage'
 import HomePage from './pages/HomePage'
 import BudgetPage from './pages/BudgetPage'
 import StatsPage from './pages/StatsPage'
+import RecurringPage from './pages/RecurringPage'
 import NotFoundPage from './pages/NotFoundPage'
 import AuthProvider from './contexts/AuthProvider'
 import ToastProvider from './contexts/ToastProvider'
@@ -42,6 +43,7 @@ function AppRoutes() {
           <Route path="transactions" element={<TransactionsPage />} />
           <Route path="stats" element={<StatsPage />} />
           <Route path="budget" element={<BudgetPage />} />
+          <Route path="recurring" element={<RecurringPage />} />
           {/* 없는 주소로 들어오면 404 화면 */}
           <Route path="*" element={<NotFoundPage />} />
         </Route>

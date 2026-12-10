@@ -68,6 +68,20 @@ export function assertMonth(month) {
   }
 }
 
+// 고정 지출의 '매달 N일'은 1~31 사이 정수다. (그 달에 없는 날짜는 말일로 들어간다)
+export function assertDay(day) {
+  if (!Number.isInteger(day) || day < 1 || day > 31) throw createError('INVALID_DAY');
+}
+
+// 고정 지출 1건을 검사한다. 거래와 같은 규칙에, 날짜 대신 '매달 N일'을 쓴다.
+export function validateRecurring({ type, amount, category, day, memo }) {
+  assertType(type);
+  assertAmount(amount);
+  assertCategory(category, type);
+  assertDay(day);
+  assertMemo(memo);
+}
+
 // 예산은 지출 카테고리에만 만들 수 있다.
 // 한도 0원은 "예산 없음"이라는 뜻이라 허용한다. (budgetService.setBudget이 예산을 지운다)
 export function validateBudget({ month, category, limit }) {
