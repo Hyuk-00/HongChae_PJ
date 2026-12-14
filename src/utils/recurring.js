@@ -45,3 +45,35 @@ export function dueDates(nextMonth, day, today, limit = 24) {
   }
   return { dates, nextMonth: month }
 }
+
+// 두 날짜("2026-12-09") 사이의 일 수. (b가 더 나중이면 양수)
+export function daysBetween(a, b) {
+  const toTime = (value) => {
+    const [year, month, day] = value.split('-').map(Number)
+    return new Date(year, month - 1, day).getTime()
+  }
+  return Math.round((toTime(b) - toTime(a)) / 86400000)
+}
+
+// 오늘 '다음에' 들어올 거래 날짜. 오늘 이전·오늘 날짜는 앱을 열 때 이미 거래에 채워지므로 건너뛴다.
+export function nextDueDate(nextMonth, day, today, limit = 24) {
+  let month = nextMonth
+  for (let i = 0; i < limit; i += 1) {
+    const date = dateInMonth(month, day)
+    if (date > today) return date
+    month = addMonths(month, 1)
+  }
+  return null
+}
+
+// 앞으로 N일 안(내일부터)에 들어올 고정 지출을 가까운 날짜 순으로 돌려준다.
+// → [{ ...고정 지출, date, daysLeft }]
+export function upcomingRecurrings(items, today, days = 7) {
+  return items
+    .map((item) => {
+      const date = nextDueDate(item.nextMonth, item.day, today)
+      return date ? { ...item, date, daysLeft: daysBetween(today, date) } : null
+    })
+    .filter((item) => item && item.daysLeft >= 1 && item.daysLeft <= days)
+    .sort((a, b) => a.date.localeCompare(b.date) || b.amount - a.amount)
+}
