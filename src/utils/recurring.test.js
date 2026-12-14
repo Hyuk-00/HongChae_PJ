@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { addMonths, dateInMonth, dueDates, firstMonth, laterMonth } from './recurring.js'
+import {
+  addMonths,
+  dateInMonth,
+  daysBetween,
+  dueDates,
+  firstMonth,
+  laterMonth,
+  nextDueDate,
+  upcomingRecurrings,
+} from './recurring.js'
 
 describe('addMonths', () => {
   it('해가 바뀌어도 맞게 더한다', () => {
@@ -84,5 +93,52 @@ describe('dueDates', () => {
     const a = dueDates('2026-10', 5, '2026-12-09')
     const b = dueDates('2026-10', 5, '2026-12-09')
     expect(a).toEqual(b)
+  })
+})
+
+describe('daysBetween', () => {
+  it('날짜 사이의 일 수를 센다 (달·해가 바뀌어도)', () => {
+    expect(daysBetween('2026-12-09', '2026-12-10')).toBe(1)
+    expect(daysBetween('2026-12-28', '2027-01-03')).toBe(6)
+    expect(daysBetween('2026-02-27', '2026-03-01')).toBe(2)
+    expect(daysBetween('2026-12-09', '2026-12-09')).toBe(0)
+  })
+})
+
+describe('nextDueDate', () => {
+  it('오늘보다 뒤인 첫 날짜를 고른다', () => {
+    expect(nextDueDate('2026-12', 25, '2026-12-09')).toBe('2026-12-25')
+  })
+
+  it('오늘 날짜는 이미 거래로 채워지므로 건너뛰고 다음 달 날짜를 고른다', () => {
+    expect(nextDueDate('2026-12', 9, '2026-12-09')).toBe('2027-01-09')
+  })
+
+  it('아직 채워지지 않은 지난 달은 건너뛴다', () => {
+    expect(nextDueDate('2026-10', 5, '2026-12-09')).toBe('2027-01-05')
+  })
+})
+
+describe('upcomingRecurrings', () => {
+  const today = '2026-12-09'
+  const item = (id, day, nextMonth = '2026-12', amount = 1000) => ({ id, day, nextMonth, amount })
+
+  it('내일부터 7일 안의 고정 지출만 가까운 순서로 돌려준다', () => {
+    const result = upcomingRecurrings(
+      [item('a', 16), item('b', 10), item('c', 17), item('d', 9), item('e', 12)],
+      today,
+    )
+    expect(result.map((r) => r.id)).toEqual(['b', 'e', 'a']) // 10일, 12일, 16일 (17일은 8일 뒤, 9일은 오늘)
+    expect(result.map((r) => r.daysLeft)).toEqual([1, 3, 7])
+  })
+
+  it('말일로 맞춰지는 날짜와 해가 바뀌는 구간도 계산한다', () => {
+    const result = upcomingRecurrings([item('x', 31, '2026-12'), item('y', 2, '2027-01')], '2026-12-29')
+    expect(result.map((r) => r.date)).toEqual(['2026-12-31', '2027-01-02'])
+  })
+
+  it('고정 지출이 없거나 7일 안에 없으면 빈 목록', () => {
+    expect(upcomingRecurrings([], today)).toEqual([])
+    expect(upcomingRecurrings([item('a', 25)], today)).toEqual([])
   })
 })
