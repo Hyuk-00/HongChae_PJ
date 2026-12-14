@@ -1,20 +1,21 @@
 import { useNavigate } from 'react-router-dom'
-import { getCategory } from '../../constants/categories'
 import { formatWon } from '../../utils/format'
 import AsyncContent from '../AsyncContent'
+import { budgetRows } from '../../utils/budgetRows'
+import './BudgetOverview.css'
 
 const WARNING_RATE = 80 // 이 % 이상이면 주황색
-const SHOW_COUNT = 3 // 사용률이 높은 순으로 3개만
 
 /**
  * 홈 - 예산 사용률 요약
+ * - 지출 카테고리 5개가 항상 나온다. 예산을 안 정한 곳은 "미설정"으로 보여준다.
  * - budgets: getBudgetStatus 결과 [{ category, limit, spent, rate, over }]
  * - loading: 불러오는 중이면 true
  * - error: 실패 메시지
  */
 export default function BudgetOverview({ loading, error, budgets }) {
   const navigate = useNavigate()
-  const top = [...budgets].sort((a, b) => b.rate - a.rate).slice(0, SHOW_COUNT)
+  const rows = budgetRows(budgets)
 
   return (
     <section className="card home-panel">
@@ -31,24 +32,23 @@ export default function BudgetOverview({ loading, error, budgets }) {
       <AsyncContent
         loading={loading}
         error={error}
-        isEmpty={top.length === 0}
         stateClassName="home-state"
-        empty={
-          <div className="home-empty">
-            <p>이번 달 예산이 아직 없어요.</p>
-            <button
-              type="button"
-              className="btn-primary-sm"
-              onClick={() => navigate('/budget')}
-            >
-              예산 설정하러 가기
-            </button>
-          </div>
-        }
       >
         <ul className="budget-list">
-          {top.map((b) => {
-            const category = getCategory(b.category)
+          {rows.map(({ category, status: b }) => {
+            if (!b) {
+              return (
+                <li key={category.value} className="budget-item is-unset">
+                  <div className="budget-row">
+                    <span>
+                      {category.icon} {category.label}
+                    </span>
+                    <span className="budget-rate">미설정</span>
+                  </div>
+                  <div className="budget-bar" />
+                </li>
+              )
+            }
             const tone = b.over
               ? 'is-over'
               : b.rate >= WARNING_RATE
