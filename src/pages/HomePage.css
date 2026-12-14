@@ -131,6 +131,42 @@ button.recent-item:hover {
   background: var(--color-danger);
 }
 
+/* ===== 예산 경고 배너 (홈 맨 위) ===== */
+.budget-alert {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.budget-alert.is-warning {
+  background: #fff3dc;
+  color: #a86a00;
+}
+.budget-alert.is-over {
+  background: #fdecec;
+  color: #c53030;
+}
+.budget-alert-icon {
+  flex-shrink: 0;
+}
+.budget-alert-list {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.budget-alert-list li + li {
+  margin-top: 2px;
+}
+.budget-alert .link-button {
+  flex-shrink: 0;
+  color: inherit;
+}
+
 /* ===== 불러오는 중 / 에러 ===== */
 .home-state {
   margin: 0;
