@@ -1,0 +1,62 @@
+/* 통계 화면: 기간 선택 아래에 뜨는 말풍선 (위쪽 화살표가 기간 선택 쪽을 가리킨다) */
+.st-compare {
+  position: relative;
+  align-self: flex-start;
+  max-width: 440px;
+  margin-top: 4px;
+  padding: 14px 40px 14px 18px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 10px 28px -10px rgba(22, 78, 70, 0.35);
+}
+.st-compare::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 40px;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px 0 0 0;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.st-compare p {
+  margin: 0;
+}
+.st-compare-title {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.st-compare-main {
+  margin-top: 2px;
+  font-size: 18px;
+  font-weight: 800;
+}
+.st-compare.is-more .st-compare-main {
+  color: var(--color-danger);
+}
+.st-compare.is-less .st-compare-main {
+  color: var(--color-primary-dark);
+}
+.st-compare-sub {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.st-compare-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--color-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.st-compare-close:hover {
+  background: #f3f6f5;
+}
