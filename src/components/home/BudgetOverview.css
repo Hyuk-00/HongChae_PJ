@@ -1,0 +1,9 @@
+/* 홈 예산 사용률 카드: 아직 예산을 안 정한 카테고리 줄 */
+.budget-item.is-unset .budget-row {
+  color: var(--color-muted);
+}
+.budget-item.is-unset .budget-rate {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
