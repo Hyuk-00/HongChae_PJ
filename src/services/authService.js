@@ -3,6 +3,7 @@
 import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
 } from 'firebase/auth';
@@ -28,6 +29,13 @@ export function toContractError(error, context) {
     if (code === 'auth/invalid-email' || code === 'auth/missing-email') {
       return createError('INVALID_EMAIL');
     }
+  }
+
+  if (context === 'resetPassword') {
+    if (code === 'auth/invalid-email' || code === 'auth/missing-email') {
+      return createError('INVALID_EMAIL');
+    }
+    return createError('RESET_FAILED');
   }
 
   if (context === 'signIn') {
@@ -74,6 +82,17 @@ export async function signOut() {
     setCurrentUid(null);
   } catch (error) {
     throw toContractError(error, 'signOut');
+  }
+}
+
+// 비밀번호 재설정 메일을 보낸다. (계약서 2절 '로그인')
+// 가입 여부가 새어 나가지 않도록, 가입되지 않은 이메일이어도 성공한 것처럼 끝낸다.
+export async function resetPassword(email) {
+  try {
+    await sendPasswordResetEmail(auth, email);
+  } catch (error) {
+    if (error?.code === 'auth/user-not-found') return;
+    throw toContractError(error, 'resetPassword');
   }
 }
 
