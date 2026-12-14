@@ -46,9 +46,11 @@ export async function addRecurring(data) {
 }
 
 // 고정 지출 수정. 이미 만들어진 거래는 바뀌지 않고, 앞으로 만들 거래부터 새 값이 적용된다.
-// - 매달 날짜를 바꾸면 다음 거래 달을 다시 계산하되, 이미 지난 달로는 돌아가지 않는다. (중복 방지)
+// - 매달 날짜를 바꾸면 다음 거래 달을 다시 계산한다.
+// - 이미 거래가 만들어진 달로는 돌아가지 않는다. (같은 달 중복 방지)
+//   예) 12월 9일에 '매달 1일'로 등록(첫 거래 1월) → 날짜를 16일로 수정하면 12월 16일부터 시작
 export async function updateRecurring(id, data) {
-  requireUid();
+  const uid = requireUid();
   validateRecurring(data ?? {});
   const { type, amount, category, day, memo = '' } = data;
   try {
@@ -56,8 +58,24 @@ export async function updateRecurring(id, data) {
     const current = await getDoc(ref);
     if (!current.exists()) throw { code: 'not-found' };
     const before = current.data();
-    const nextMonth =
-      before.day === day ? before.nextMonth : laterMonth(before.nextMonth, firstMonth(day, todayString()));
+    let nextMonth = before.nextMonth;
+    if (before.day !== day) {
+      const candidate = firstMonth(day, todayString());
+      if (candidate < before.nextMonth) {
+        // 앞당길 달에 이미 이 고정 지출로 만든 거래가 있으면 그 달은 건너뛴다.
+        const made = await getDocs(
+          query(
+            collection(db, TRANSACTIONS),
+            where('ownerId', '==', uid),
+            where('recurringId', '==', id),
+          ),
+        );
+        const alreadyMade = made.docs.some((d) => String(d.data().date).startsWith(candidate));
+        nextMonth = alreadyMade ? laterMonth(before.nextMonth, candidate) : candidate;
+      } else {
+        nextMonth = candidate;
+      }
+    }
     await updateDoc(ref, { type, amount, category, day, memo, nextMonth });
     return { id, ownerId: before.ownerId, type, amount, category, day, memo, nextMonth };
   } catch (error) {
