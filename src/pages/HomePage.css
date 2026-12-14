@@ -163,6 +163,28 @@ button.recent-item:hover {
   align-items: start;
 }
 
+/* ===== 다가오는 고정 지출: 합계 줄 ===== */
+.upcoming-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 0 0;
+  padding: 12px 8px 0;
+  border-top: 1px solid #eef3f2;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.upcoming-total strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+.upcoming-total .is-income {
+  color: var(--color-primary-dark);
+}
+.upcoming-total .is-expense {
+  color: var(--color-danger);
+}
+
 /* ===== 화면이 좁을 때 ===== */
 @media (max-width: 760px) {
   .home-grid {
