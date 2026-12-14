@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './authContext'
-import { onAuthChange, signIn, signOut, signUp } from '../services/authService'
+import { onAuthChange, resetPassword, signIn, signOut, signUp } from '../services/authService'
 
 /**
  * 로그인 상태를 한 곳에서 관리하고 앱 전체에 나눠 준다. (Provider 패턴)
@@ -15,7 +15,7 @@ export default function AuthProvider({ children }) {
   // 로그인 상태 구독 (새로고침해도 로그인 유지). 화면이 사라지면 구독 해제.
   useEffect(() => onAuthChange(setUser), [])
 
-  const value = useMemo(() => ({ user, signIn, signUp, signOut }), [user])
+  const value = useMemo(() => ({ user, signIn, signUp, signOut, resetPassword }), [user])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

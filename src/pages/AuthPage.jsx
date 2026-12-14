@@ -21,6 +21,14 @@ const MODES = {
     switchText: '이미 계정이 있나요?',
     switchAction: '로그인',
   },
+  reset: {
+    title: '비밀번호 재설정',
+    subtitle: '가입한 이메일로 재설정 링크를 보내 드려요.',
+    submit: '재설정 메일 보내기',
+    loading: '보내는 중...',
+    switchText: '비밀번호가 기억나셨나요?',
+    switchAction: '로그인',
+  },
 }
 
 // 이메일 기억하기: 브라우저(localStorage)에 이메일만 저장한다. 비밀번호는 저장하지 않는다.
@@ -45,39 +53,52 @@ function saveRememberedEmail(email, remember) {
 
 /**
  * 로그인 / 회원가입 화면
- * - onLogin(email, password), onSignUp(email, password)를 props로 받는다.
+ * - onLogin(email, password), onSignUp(email, password), onResetPassword(email)를 props로 받는다.
  * - 실패하면 계약서 3장 모양의 에러({ code, message })를 받아 message를 그대로 보여준다.
  * - Firebase를 직접 부르지 않는다. (계약서 규칙)
  */
-export default function AuthPage({ onLogin, onSignUp }) {
+export default function AuthPage({ onLogin, onSignUp, onResetPassword }) {
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState(() => readRememberedEmail())
   const [password, setPassword] = useState('')
   const [passwordConfirm, setPasswordConfirm] = useState('')
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
   const [loading, setLoading] = useState(false)
   const [remember, setRemember] = useState(() => readRememberedEmail() !== '')
   const [showPassword, setShowPassword] = useState(false)
 
   const text = MODES[mode]
   const isSignup = mode === 'signup'
-  usePageTitle(isSignup ? '회원가입' : '로그인')
+  const isReset = mode === 'reset'
+  usePageTitle(isSignup ? '회원가입' : isReset ? '비밀번호 재설정' : '로그인')
   const { showToast } = useToast()
   const passwordMismatch =
     isSignup && passwordConfirm !== '' && password !== passwordConfirm
 
   // 빈 칸이 있거나, 비밀번호 확인이 다르거나, 처리 중이면 버튼을 막는다
-  const canSubmit =
-    email.trim() !== '' &&
-    password !== '' &&
-    (!isSignup || (passwordConfirm !== '' && !passwordMismatch)) &&
-    !loading
+  // (비밀번호 재설정 화면은 이메일만 있으면 된다)
+  const canSubmit = isReset
+    ? email.trim() !== '' && !loading
+    : email.trim() !== '' &&
+      password !== '' &&
+      (!isSignup || (passwordConfirm !== '' && !passwordMismatch)) &&
+      !loading
 
+  // 로그인 ↔ 회원가입 전환. 비밀번호 재설정 화면에서는 로그인으로 돌아간다.
   function switchMode() {
-    setMode(isSignup ? 'login' : 'signup')
+    setMode(mode === 'login' ? 'signup' : 'login')
     setError('')
+    setNotice('')
     setPassword('')
     setPasswordConfirm('')
+  }
+
+  function openReset() {
+    setMode('reset')
+    setError('')
+    setNotice('')
+    setPassword('')
   }
 
   async function handleSubmit(event) {
@@ -85,9 +106,15 @@ export default function AuthPage({ onLogin, onSignUp }) {
     if (!canSubmit) return
 
     setError('')
+    setNotice('')
     setLoading(true)
     try {
-      if (isSignup) {
+      if (isReset) {
+        await onResetPassword(email.trim())
+        setNotice(
+          `${email.trim()} 로 재설정 메일을 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.`,
+        )
+      } else if (isSignup) {
         await onSignUp(email.trim(), password)
         // 가입되면 바로 로그인 상태가 되어 화면이 바뀌므로, 앱 전체 알림으로 환영 인사를 남긴다
         showToast('회원가입이 완료됐어요. 환영해요!')
@@ -166,6 +193,7 @@ export default function AuthPage({ onLogin, onSignUp }) {
               />
             </label>
 
+            {!isReset && (
             <label className="field">
               <span>비밀번호</span>
               <span className="password-input">
@@ -189,6 +217,7 @@ export default function AuthPage({ onLogin, onSignUp }) {
                 </button>
               </span>
             </label>
+            )}
 
             {isSignup && (
               <label className="field">
@@ -208,16 +237,32 @@ export default function AuthPage({ onLogin, onSignUp }) {
               </label>
             )}
 
-            {!isSignup && (
-              <label className="remember">
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
+            {mode === 'login' && (
+              <div className="auth-options">
+                <label className="remember">
+                  <input
+                    type="checkbox"
+                    checked={remember}
+                    onChange={(e) => setRemember(e.target.checked)}
+                    disabled={loading}
+                  />
+                  이메일 기억하기
+                </label>
+                <button
+                  type="button"
+                  className="forgot-link"
+                  onClick={openReset}
                   disabled={loading}
-                />
-                이메일 기억하기
-              </label>
+                >
+                  비밀번호를 잊으셨나요?
+                </button>
+              </div>
+            )}
+
+            {notice && (
+              <p className="auth-notice" role="status">
+                {notice}
+              </p>
             )}
 
             {error && (

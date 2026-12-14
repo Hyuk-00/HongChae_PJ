@@ -253,6 +253,40 @@
   text-decoration: underline;
 }
 
+/* 이메일 기억하기 + 비밀번호 찾기 링크 한 줄 */
+.auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -4px;
+}
+.auth-options .remember {
+  margin-top: 0;
+}
+.forgot-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.forgot-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+/* 재설정 메일을 보낸 뒤 안내 */
+.auth-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e8f7f0;
+  color: #1a7f5a;
+  font-size: 14px;
+}
+
 /* ===== 화면이 좁을 때 (휴대폰) ===== */
 @media (max-width: 760px) {
   .auth-window {
