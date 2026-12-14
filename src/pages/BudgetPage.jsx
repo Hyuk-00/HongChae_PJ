@@ -3,6 +3,7 @@ import { getBudgetStatus, setBudget } from '../services/budgetService'
 import BudgetModal from '../components/BudgetModal'
 import { CATEGORIES } from '../constants/categories'
 import { withErrorLog } from '../utils/withErrorLog'
+import { budgetsToCopy } from '../utils/budgetCopy'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { useToast } from '../hooks/useToast'
 import {
@@ -50,6 +51,9 @@ export default function BudgetPage() {
   const [result, setResult] = useState({ month: null, budgets: [], error: '' })
   // null: 창 닫힘 / { category, status }: 그 카테고리 예산 설정 중
   const [editing, setEditing] = useState(null)
+  // 지난달 예산 가져오기 진행 중 여부와 실패 메시지
+  const [copying, setCopying] = useState(false)
+  const [copyError, setCopyError] = useState('')
 
   // 이 달의 예산 현황 불러오기 (화면이 사라진 뒤 도착한 결과는 무시)
   useEffect(() => {
@@ -84,6 +88,33 @@ export default function BudgetPage() {
     setReloadKey((key) => key + 1)
   }
 
+  // 지난달 예산을 이번 달로 가져온다. 이번 달에 이미 정한 카테고리는 그대로 둔다.
+  async function handleCopyPrevious() {
+    setCopying(true)
+    setCopyError('')
+    try {
+      const previous = await loadBudgetStatus(shiftMonth(month, -1))
+      const targets = budgetsToCopy(previous, result.budgets)
+      if (targets.length === 0) {
+        showToast(
+          previous.length === 0
+            ? '지난달에 정해 둔 예산이 없어요'
+            : '가져올 예산이 없어요. 이미 모두 정해져 있어요',
+        )
+        return
+      }
+      await Promise.all(
+        targets.map(({ category, limit }) => saveBudget({ month, category, limit })),
+      )
+      showToast(`지난달 예산 ${targets.length}개를 가져왔어요`)
+      setReloadKey((key) => key + 1)
+    } catch (err) {
+      setCopyError(err?.message ?? '지난달 예산을 가져오지 못했어요.')
+    } finally {
+      setCopying(false)
+    }
+  }
+
   return (
     <div className="page">
       <header className="page-header">
@@ -93,7 +124,21 @@ export default function BudgetPage() {
             카테고리별 예산을 정하고 사용률을 확인해요.
           </p>
         </div>
+        <button
+          type="button"
+          className="bp-copy-btn"
+          onClick={handleCopyPrevious}
+          disabled={loading || copying}
+        >
+          {copying ? '가져오는 중...' : '지난달 예산 가져오기'}
+        </button>
       </header>
+
+      {copyError && (
+        <p className="bp-copy-error" role="alert">
+          {copyError}
+        </p>
+      )}
 
       <div className="month-nav">
         <button
