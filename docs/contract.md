@@ -55,6 +55,7 @@
 | `signUp(email, password)` | 이메일, 비밀번호 | 사용자 `{ uid, email }` |
 | `signIn(email, password)` | 이메일, 비밀번호 | 사용자 `{ uid, email }` |
 | `signOut()` | 없음 | 없음 |
+| `resetPassword(email)` | 이메일 | 없음 (재설정 메일을 보냄. 가입되지 않은 이메일이어도 성공으로 처리) |
 | `onAuthChange(callback)` | 로그인 상태가 바뀔 때 실행할 함수 | 구독 해제 함수 |
 
 ### 거래 — `services/transactionService.js`
@@ -121,6 +122,7 @@
 | `EMAIL_IN_USE` | 회원가입 시 이미 가입된 이메일 | 이미 가입된 이메일이에요. |
 | `WEAK_PASSWORD` | 회원가입 시 비밀번호 6자 미만 | 비밀번호는 6자 이상 입력해 주세요. |
 | `INVALID_EMAIL` | 이메일 형식 오류 | 이메일 형식이 올바르지 않아요. |
+| `RESET_FAILED` | 비밀번호 재설정 메일을 보내지 못함 | 재설정 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요. |
 ---
 
 ## 4. 변경 기록
