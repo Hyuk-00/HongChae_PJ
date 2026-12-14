@@ -192,18 +192,12 @@ button.recent-item:hover {
 }
 
 /* ===== 최근 거래 + 예산을 나란히 (2열) ===== */
-.home-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
+/* 최근 거래 + 예산 사용률: 두 카드를 같은 높이로 늘린다 */
 .home-grid {
   display: grid;
   grid-template-columns: 3fr 2fr;
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 /* ===== 다가오는 고정 지출: 합계 줄 ===== */
