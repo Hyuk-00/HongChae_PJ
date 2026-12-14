@@ -15,6 +15,7 @@ import {
 import { getSummary } from '../services/summaryService'
 import { buildCalendar, categoryShares, fillDays, fillMonths, yearRange } from '../utils/stats'
 import { currentMonth, formatMonthLabel, formatWon, monthRange, shiftMonth } from '../utils/format'
+import SpendingCompare from '../components/stats/SpendingCompare'
 import './StatsPage.css'
 
 const PERIODS = [
@@ -133,6 +134,8 @@ export default function StatsPage() {
         </div>
         <span className="st-month">{isYear ? `${year}년` : formatMonthLabel(month)}</span>
       </div>
+
+      <SpendingCompare />
 
       {loading && <section className="card st-state">통계를 불러오는 중...</section>}
 
