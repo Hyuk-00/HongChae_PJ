@@ -16,6 +16,7 @@ export const ERROR_MESSAGES = {
   EMAIL_IN_USE: '이미 가입된 이메일이에요.',
   WEAK_PASSWORD: '비밀번호는 6자 이상 입력해 주세요.',
   INVALID_EMAIL: '이메일 형식이 올바르지 않아요.',
+  RESET_FAILED: '재설정 메일을 보내지 못했어요. 잠시 후 다시 시도해 주세요.',
 };
 
 export class ServiceError extends Error {
