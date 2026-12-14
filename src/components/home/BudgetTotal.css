@@ -1,0 +1,35 @@
+/* 홈 예산 사용률 카드: 예산 합계로 계산한 하루 사용 가능 금액 */
+.budget-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #e8f7f0;
+}
+.budget-total-label {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.budget-total-value {
+  color: var(--color-primary-dark);
+  font-size: 22px;
+  font-weight: 800;
+}
+.budget-total-sub {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+.budget-total.is-over {
+  background: #fdecec;
+}
+.budget-total.is-over .budget-total-value {
+  color: var(--color-danger);
+}
+.budget-total.is-used {
+  background: #fff4e0;
+}
+.budget-total.is-used .budget-total-value {
+  color: var(--color-warning);
+}
