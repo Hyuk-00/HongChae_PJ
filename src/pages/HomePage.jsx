@@ -5,6 +5,7 @@ import { addTransaction } from '../services/transactionService'
 import SummaryCards from '../components/home/SummaryCards'
 import RecentTransactions from '../components/home/RecentTransactions'
 import BudgetOverview from '../components/home/BudgetOverview'
+import UpcomingRecurring from '../components/home/UpcomingRecurring'
 import TransactionModal from '../components/TransactionModal'
 import { withErrorLog } from '../utils/withErrorLog'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -119,6 +120,8 @@ export default function HomePage() {
           budgets={budgets.data}
         />
       </div>
+
+      <UpcomingRecurring />
 
       {modalOpen && (
         <TransactionModal
