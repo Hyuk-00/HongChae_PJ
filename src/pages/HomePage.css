@@ -156,6 +156,13 @@ button.recent-item:hover {
 }
 
 /* ===== 최근 거래 + 예산을 나란히 (2열) ===== */
+.home-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
 .home-grid {
   display: grid;
   grid-template-columns: 3fr 2fr;
