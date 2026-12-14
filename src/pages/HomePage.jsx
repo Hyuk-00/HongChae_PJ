@@ -116,17 +116,15 @@ export default function HomePage() {
       />
 
       <div className="home-grid">
-        {/* 왼쪽 칸: 최근 거래 아래에 다가오는 고정 지출을 같은 너비로 쌓는다 */}
-        <div className="home-col">
-          <RecentTransactions month={month} onAdd={() => setModalOpen(true)} />
-          <UpcomingRecurring />
-        </div>
+        <RecentTransactions month={month} onAdd={() => setModalOpen(true)} />
         <BudgetOverview
           loading={!budgets.loaded}
           error={budgets.error}
           budgets={budgets.data}
         />
       </div>
+
+      <UpcomingRecurring />
 
       {modalOpen && (
         <TransactionModal
