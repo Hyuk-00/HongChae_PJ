@@ -7,3 +7,17 @@
   font-size: 13px;
   font-weight: 600;
 }
+
+/* 카테고리 줄 아래: 하루 사용 가능 금액 */
+.budget-daily {
+  margin-top: 2px;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 600;
+}
+.budget-item.is-over .budget-daily {
+  color: var(--color-danger);
+}
+.budget-item.is-warning .budget-daily {
+  color: var(--color-warning);
+}
