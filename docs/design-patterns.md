@@ -17,7 +17,7 @@
 | 9 | Factory | 생성 | `services/errors.js` (`createError`) | B |
 | + | Provider (보조) | — | `contexts/AuthProvider.jsx`, `contexts/ToastProvider.jsx` | A |
 
-> 6~9번은 B의 서비스 코드입니다. 파일·함수 이름은 B와 함께 확인했습니다. (제출 전 최종 확인)
+> 6~9번은 B의 서비스 코드입니다. 파일·함수 이름은 B와 함께 확인했습니다.
 
 ---
 
@@ -34,7 +34,7 @@
 ## 3. Command
 - **문제**: 삭제 확인 방식이 화면마다 달라질 수 있었다. (거래는 두 번 누르기 등)
 - **적용**: 실행할 일을 `{ title, message, confirmLabel, execute }` 명령 객체로 만들어 `ConfirmDialog`에 맡긴다. 확인 창은 무엇을 지우는지 모르고 `execute()`만 부른다.
-- **효과**: 거래 삭제뿐 아니라 앞으로 추가할 예산 삭제 같은 작업에도 같은 확인 창을 그대로 쓴다. 실패하면 확인 창이 에러를 보여준다.
+- **효과**: 거래 삭제(`TransactionModal`)와 고정 지출 삭제(`RecurringPage`)가 같은 확인 창을 그대로 쓴다. 실패하면 확인 창이 에러를 보여준다.
 
 ## 4. Composite
 - **문제**: 사이드바 메뉴가 늘어나면 묶음(그룹)이 필요한데, 메뉴와 묶음을 따로 그리면 코드가 복잡해진다.
